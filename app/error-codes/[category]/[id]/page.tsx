@@ -8,7 +8,9 @@ import { VerificationBadge } from "@/components/error-codes/verification-badge";
 import { getPublishedErrorCodes } from "@/lib/error-codes/queries";
 import { getRelatedErrorCodes } from "@/lib/error-codes/related";
 import { isCodeIndexable } from "@/lib/error-codes/visibility";
-import { truncateAtWord } from "@/lib/seo/text";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildErrorCodeMetadata } from "@/lib/seo/error-code-meta";
+import { errorCodeBreadcrumbJsonLd } from "@/lib/seo/error-code-schema";
 import { defaultOgImages, siteConfig } from "@/lib/site";
 
 type Props = {
@@ -34,9 +36,15 @@ export async function generateMetadata({
 
   if (!item) return {};
 
-  const title = `${item.error_code} ${item.title} ${item.brand}`;
-  const suffix = ` | راهنمای کدهای خطای ${c.title}`;
-  const description = `${truncateAtWord(item.meaning, Math.max(60, 155 - suffix.length))}${suffix}`;
+  // The root layout's title template appends the site name. See lib/seo/error-code-meta.ts for the rules.
+  const { title, description } = buildErrorCodeMetadata({
+    errorCode: item.error_code,
+    brand: item.brand,
+    meaning: item.meaning,
+    categoryTitle: c.title,
+    verificationLevel: item.verification_level,
+    hasSafeSteps: item.safe_steps.length > 0,
+  });
 
   return {
     title,
@@ -76,6 +84,7 @@ export default async function ErrorCodeDetailPage({ params }: Props) {
 
   return (
     <main dir="rtl" className="page-container flex-1 py-5 sm:py-8">
+      <JsonLd data={errorCodeBreadcrumbJsonLd({ categoryId: category, categoryTitle: c.title, errorCode: item.error_code, id: item.id })} />
       <nav
         aria-label="مسیر صفحه"
         className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted sm:text-sm"

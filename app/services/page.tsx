@@ -9,7 +9,7 @@ import { servicesHubBreadcrumbJsonLd } from "@/lib/seo/service-schema";
 import { defaultOgImages, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "خدمات تعمیرات لوازم خانگی در اراک | استادکاران",
+  title: "خدمات تعمیرات لوازم خانگی در اراک",
   description:
     "مشاهده خدمات تعمیر و نصب لوازم خانگی در اراک؛ از تعمیر ماشین لباسشویی و یخچال تا ظرف‌شویی، تلویزیون و سایر لوازم.",
   alternates: {

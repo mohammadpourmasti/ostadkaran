@@ -43,6 +43,8 @@ const businessJsonLd = {
   name: siteConfig.name,
   description: siteConfig.description,
   url: siteConfig.url,
+  logo: `${siteConfig.url}/images/brand/logo.png`,
+  image: `${siteConfig.url}/images/brand/logo.png`,
   telephone: siteConfig.contact.phones.map((phone) => phone.href.replace("tel:", "")),
   address: {
     "@type": "PostalAddress",
