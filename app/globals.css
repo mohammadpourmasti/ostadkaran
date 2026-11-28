@@ -224,3 +224,75 @@ html {
     }
   }
 }
+
+/*
+ * Admin panel theme. Scoped to the .admin-theme wrapper (app/admin/layout.tsx): the public site never sees these values.
+ * Only the page background is rebound; the shared brand tokens are untouched.
+ */
+.admin-theme {
+  --admin-sidebar: #1f2328;
+  --admin-sidebar-raised: #2b3037;
+  --admin-orange: #f97316;
+  --admin-orange-soft: #fdba74;
+  --brand-background: #ece9e4;
+  /* Softer, warmer card shadow for every shadow-sm card inside the panel. */
+  --shadow-sm: 0 1px 2px rgb(31 35 40 / 0.04), 0 6px 16px -8px rgb(31 35 40 / 0.12);
+}
+
+@theme inline {
+  --color-sidebar: var(--admin-sidebar);
+  --color-sidebar-raised: var(--admin-sidebar-raised);
+  --color-orange-brand: var(--admin-orange);
+  --color-orange-soft: var(--admin-orange-soft);
+}
+
+/*
+ * Sidebar / drawer / mobile header surface: deep blue-to-teal gradient (brand #0F4C81 and #14B8A6, darkened for
+ * contrast with white text), a soft teal halo at the start corner and a faint diamond lattice (inline SVG, static).
+ */
+.admin-sidebar-surface {
+  background-color: #0b3a63;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 2 46 24 24 46 2 24Z' fill='none' stroke='%23ffffff' stroke-opacity='0.065' stroke-width='1'/%3E%3Cpath d='M24 14 34 24 24 34 14 24Z' fill='none' stroke='%235eead4' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E"),
+    radial-gradient(circle 240px at 100% 0%, rgba(20, 184, 166, 0.28), transparent),
+    linear-gradient(165deg, #0b3a63 0%, #0f4c81 36%, #0f6672 72%, #0d5c58 100%);
+  background-size: 48px 48px, auto, auto;
+}
+
+/*
+ * Admin KPI cards: white base, two small soft colour halos in opposite corners, a thin bar on the start edge.
+ * --kpi is the tone colour; halos are limited to ~110px so the text area stays plain and readable.
+ */
+.admin-theme .kpi-card {
+  background-image:
+    radial-gradient(circle 110px at 0% 0%, color-mix(in srgb, var(--kpi) 13%, transparent), transparent),
+    radial-gradient(circle 80px at 100% 100%, color-mix(in srgb, var(--kpi) 8%, transparent), transparent),
+    linear-gradient(160deg, #ffffff 55%, color-mix(in srgb, var(--kpi) 4%, #ffffff));
+}
+.admin-theme .kpi-bar {
+  background-color: var(--kpi);
+}
+.admin-theme .kpi-icon {
+  background-color: color-mix(in srgb, var(--kpi) 12%, #ffffff);
+  color: var(--kpi);
+}
+.admin-theme .kpi-total { --kpi: #0f4c81; }
+.admin-theme .kpi-attention { --kpi: #f59e0b; }
+.admin-theme .kpi-contact { --kpi: #2f80b7; }
+.admin-theme .kpi-progress { --kpi: #3b6fa0; }
+.admin-theme .kpi-done { --kpi: #14b8a6; }
+.admin-theme .kpi-closed { --kpi: #64748b; }
+
+/* One-time entrance: runs when the card mounts, never on re-render. Uses `translate` so hover transforms still work. */
+@keyframes kpi-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-theme .kpi-card {
+    animation: kpi-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+}

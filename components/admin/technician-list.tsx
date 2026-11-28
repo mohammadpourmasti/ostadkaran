@@ -19,7 +19,7 @@ export function TechnicianList({ items }: { items: TechnicianSummary[] }) {
     <>
       <div className="hidden overflow-hidden rounded-2xl border border-border bg-surface shadow-sm md:block">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-xs text-muted">
+          <thead className="bg-background/60 text-xs text-muted">
             <tr>
               <th scope="col" className="px-4 py-3 text-start font-semibold">تکنسین</th>
               <th scope="col" className="px-3 py-3 text-start font-semibold">تخصص‌ها</th>

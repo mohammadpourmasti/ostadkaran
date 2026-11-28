@@ -64,10 +64,10 @@ export default async function TechnicianDetailPage({ params, searchParams }: Pro
       )}
 
       <section aria-label="آمار مأموریت‌ها" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="کل مأموریت‌ها" value={tech.assignedTotal} accent="bg-primary" href={list} />
-        <StatCard label="فعال (باز)" value={tech.openTotal} hint="جدید، تماس‌گرفته، در حال انجام" accent="bg-cta" />
-        <StatCard label="در حال انجام" value={tech.inProgress} accent="bg-primary/70" href={`${list}&status=in_progress`} />
-        <StatCard label="تکمیل‌شده" value={tech.completed} accent="bg-accent-strong" href={`${list}&status=completed`} />
+        <StatCard index={0} label="کل مأموریت‌ها" value={tech.assignedTotal} accent="bg-primary" href={list} />
+        <StatCard index={1} label="فعال (باز)" value={tech.openTotal} hint="جدید، تماس‌گرفته، در حال انجام" accent="bg-cta" />
+        <StatCard index={2} label="در حال انجام" value={tech.inProgress} accent="bg-primary/70" href={`${list}&status=in_progress`} />
+        <StatCard index={3} label="تکمیل‌شده" value={tech.completed} accent="bg-accent-strong" href={`${list}&status=completed`} />
       </section>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-3">

@@ -23,6 +23,15 @@ export function ReportSeriesChart({ data, bucket }: { data: { day: string; count
         aria-label={`تعداد درخواست‌ها به تفکیک ${bucket === "month" ? "ماه" : "روز"}: جمعاً ${formatNumber(total)}`}
         className="h-40 w-full"
       >
+        <defs>
+          <linearGradient id="admin-series-bar" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#14b8a6" />
+            <stop offset="1" stopColor="#0f4c81" />
+          </linearGradient>
+        </defs>
+        {[0.5, 1].map((fraction) => (
+          <line key={fraction} x1="0" x2={width} y1={height - fraction * (height - 4)} y2={height - fraction * (height - 4)} stroke="var(--brand-border)" strokeWidth="0.3" strokeDasharray="1.5 1.5" />
+        ))}
         <line x1="0" x2={width} y1={height} y2={height} stroke="var(--brand-border)" strokeWidth="0.4" />
         {data.map((item, index) => {
           const barHeight = (item.count / max) * (height - 4);
@@ -34,8 +43,7 @@ export function ReportSeriesChart({ data, bucket }: { data: { day: string; count
               width={barWidth}
               height={Math.max(barHeight, item.count > 0 ? 0.8 : 0)}
               rx="0.6"
-              fill="var(--brand-primary)"
-              opacity={0.88}
+              fill="url(#admin-series-bar)"
             >
               <title>{`${label(item.day)}: ${formatNumber(item.count)}`}</title>
             </rect>

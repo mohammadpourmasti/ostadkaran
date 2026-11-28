@@ -22,7 +22,7 @@ export function RequestsList({ items, back }: { items: RequestListItem[]; back: 
       {/* Desktop: table */}
       <div className="hidden overflow-hidden rounded-2xl border border-border bg-surface shadow-sm md:block">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-xs text-muted">
+          <thead className="bg-background/60 text-xs text-muted">
             <tr>
               <th scope="col" className="px-4 py-3 text-start font-semibold">مشتری</th>
               <th scope="col" className="px-4 py-3 text-start font-semibold">دستگاه</th>

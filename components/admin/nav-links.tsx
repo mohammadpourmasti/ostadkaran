@@ -21,7 +21,7 @@ export function NavLinks({ onNavigate, role }: { onNavigate?: () => void; role: 
             <span
               key={item.href}
               aria-disabled="true"
-              className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-white/40"
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-white/35"
             >
               <Icon className="size-5 shrink-0" />
               <span className="flex-1">{item.label}</span>
@@ -38,11 +38,14 @@ export function NavLinks({ onNavigate, role }: { onNavigate?: () => void; role: 
             href={item.href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-              active ? "bg-white/14 text-white shadow-inner" : "text-white/75 hover:bg-white/8 hover:text-white"
+            className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+              active
+                ? "relative bg-white/95 font-bold text-primary shadow-sm"
+                : "text-white/80 hover:bg-white/10 hover:text-white"
             }`}
           >
-            <Icon className={`size-5 shrink-0 ${active ? "text-accent" : ""}`} />
+            {active && <span aria-hidden="true" className="absolute inset-y-2.5 start-0 w-1 rounded-e-full bg-accent" />}
+            <Icon className={`size-5 shrink-0 ${active ? "text-accent-strong" : ""}`} />
             {item.label}
           </Link>
         );

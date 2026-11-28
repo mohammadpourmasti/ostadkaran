@@ -32,7 +32,7 @@ export function AssignmentPanel({ requestId, appliance, current, technicians, ca
   return (
     <div className="flex flex-col gap-3">
       {current ? (
-        <div className="rounded-xl bg-slate-50 p-3">
+        <div className="rounded-xl bg-background/60 p-3">
           <p className="flex flex-wrap items-center gap-2 font-bold text-foreground">
             {current.technicianName}
             <span

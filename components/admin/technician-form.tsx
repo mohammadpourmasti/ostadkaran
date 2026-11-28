@@ -91,7 +91,7 @@ export function TechnicianForm({ mode, initial = empty }: { mode: "create" | "ed
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="h-11 shrink-0 rounded-xl border border-border px-3 text-xs font-semibold text-foreground hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-accent"
+                className="h-11 shrink-0 rounded-xl border border-border px-3 text-xs font-semibold text-foreground hover:bg-background/60 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {showPassword ? "پنهان" : "نمایش"}
               </button>

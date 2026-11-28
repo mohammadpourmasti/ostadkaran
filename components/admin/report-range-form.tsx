@@ -24,7 +24,7 @@ export function ReportFiltersForm({ filters, technicians }: { filters: ReportFil
               href={`/admin/reports?${buildReportQuery(filters, { presetKey: preset.key })}`}
               aria-current={active ? "true" : undefined}
               className={`inline-flex h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                active ? "border-primary bg-primary text-white" : "border-border bg-surface text-foreground hover:bg-slate-50"
+                active ? "border-primary bg-primary text-white" : "border-border bg-surface text-foreground hover:bg-background/60"
               }`}
             >
               {preset.label}
@@ -101,7 +101,7 @@ export function ReportFiltersForm({ filters, technicians }: { filters: ReportFil
           {(hasExtra || custom) && (
             <Link
               href={`/admin/reports?range=${custom ? "30" : filters.range.key}`}
-              className="inline-flex h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold text-muted transition-colors hover:bg-slate-50"
+              className="inline-flex h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold text-muted transition-colors hover:bg-background/60"
             >
               پاک کردن
             </Link>

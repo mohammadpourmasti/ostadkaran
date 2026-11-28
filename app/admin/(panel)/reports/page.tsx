@@ -44,7 +44,7 @@ export default async function AdminReportsPage({ searchParams }: PageProps) {
 
 function ExportLinks({ filters }: { filters: ReportFilters }) {
   const link =
-    "inline-flex min-h-10 items-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "inline-flex min-h-10 items-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:bg-background/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
   return (
     <div className="flex flex-wrap gap-2">
       <a href={`/admin/reports/export?${buildReportQuery(filters, { extra: { kind: "requests" } })}`} className={link}>
@@ -85,14 +85,14 @@ function Content({ report, filters }: { report: ReportData; filters: ReportFilte
   return (
     <>
       <section aria-label="شاخص‌های اصلی" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label="کل درخواست‌ها" value={total} accent="bg-primary" href={`/admin/requests?${listBase}`} />
-        <StatCard label="جدید" value={byStatus.new} hint={formatPercent(byStatus.new, total)} accent="bg-cta" href={`/admin/requests?status=new&${rangeQuery}`} />
-        <StatCard label="تماس گرفته‌شده" value={byStatus.contacted} hint={formatPercent(byStatus.contacted, total)} accent="bg-sky-500" href={`/admin/requests?status=contacted&${rangeQuery}`} />
-        <StatCard label="در حال انجام" value={byStatus.in_progress} hint={formatPercent(byStatus.in_progress, total)} accent="bg-primary/70" href={`/admin/requests?status=in_progress&${rangeQuery}`} />
-        <StatCard label="تکمیل‌شده" value={byStatus.completed} hint={formatPercent(byStatus.completed, total)} accent="bg-accent-strong" href={`/admin/requests?status=completed&${rangeQuery}`} />
-        <StatCard label="لغوشده" value={byStatus.cancelled} hint={formatPercent(byStatus.cancelled, total)} accent="bg-slate-400" href={`/admin/requests?status=cancelled&${rangeQuery}`} />
-        <StatCard label="بدون تکنسین" value={unassigned} hint="تخصیص‌نیافته" accent="bg-amber-500" href={`/admin/requests?technician=none&${listBase}`} />
-        <StatCard label="مأموریت‌های تخصیص‌یافته" value={assigned} hint="دارای تکنسین مسئول" accent="bg-teal-600" />
+        <StatCard index={0} label="کل درخواست‌ها" value={total} accent="bg-primary" href={`/admin/requests?${listBase}`} />
+        <StatCard index={1} label="جدید" value={byStatus.new} hint={formatPercent(byStatus.new, total)} accent="bg-cta" href={`/admin/requests?status=new&${rangeQuery}`} />
+        <StatCard index={2} label="تماس گرفته‌شده" value={byStatus.contacted} hint={formatPercent(byStatus.contacted, total)} accent="bg-sky-500" href={`/admin/requests?status=contacted&${rangeQuery}`} />
+        <StatCard index={3} label="در حال انجام" value={byStatus.in_progress} hint={formatPercent(byStatus.in_progress, total)} accent="bg-primary/70" href={`/admin/requests?status=in_progress&${rangeQuery}`} />
+        <StatCard index={4} label="تکمیل‌شده" value={byStatus.completed} hint={formatPercent(byStatus.completed, total)} accent="bg-accent-strong" href={`/admin/requests?status=completed&${rangeQuery}`} />
+        <StatCard index={5} label="لغوشده" value={byStatus.cancelled} hint={formatPercent(byStatus.cancelled, total)} accent="bg-slate-400" href={`/admin/requests?status=cancelled&${rangeQuery}`} />
+        <StatCard index={6} label="بدون تکنسین" value={unassigned} hint="تخصیص‌نیافته" accent="bg-amber-500" href={`/admin/requests?technician=none&${listBase}`} />
+        <StatCard index={7} label="مأموریت‌های تخصیص‌یافته" value={assigned} hint="دارای تکنسین مسئول" accent="bg-teal-600" />
       </section>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-5">
@@ -161,7 +161,7 @@ function Content({ report, filters }: { report: ReportData; filters: ReportFilte
 
 function DurationBlock({ title, data }: { title: string; data: { count: number; avgHours: number | null; medianHours: number | null } }) {
   return (
-    <div className="rounded-xl bg-slate-50 p-4">
+    <div className="rounded-xl bg-background/60 p-4">
       <dt className="text-xs font-semibold text-muted">{title}</dt>
       {data.count === 0 ? (
         <dd className="mt-2 text-sm text-muted">دادهٔ کافی نیست.</dd>

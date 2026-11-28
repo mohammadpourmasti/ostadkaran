@@ -25,7 +25,7 @@ export function MobileNav({ footer, role }: { footer: ReactNode; role: "manager"
         onClick={() => setOpen(true)}
         aria-label="باز کردن منو"
         aria-expanded={open}
-        className="flex size-11 items-center justify-center rounded-xl border border-border bg-surface text-primary transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden"
+        className="flex size-11 items-center justify-center rounded-xl bg-white/10 text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:hidden"
       >
         <MenuIcon className="size-6" />
       </button>
@@ -38,22 +38,29 @@ export function MobileNav({ footer, role }: { footer: ReactNode; role: "manager"
             onClick={() => setOpen(false)}
             className="absolute inset-0 bg-foreground/50 backdrop-blur-[2px]"
           />
-          <div className="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] animate-rise flex-col gap-6 bg-primary p-4 text-white shadow-2xl">
-            <div className="flex items-center justify-between">
-              <span id={titleId} className="text-base font-extrabold">
-                پنل استادکاران
+          <div className="admin-sidebar-surface absolute inset-y-3 start-3 flex w-72 max-w-[calc(100vw-1.5rem)] animate-rise flex-col overflow-hidden rounded-3xl p-4 text-white shadow-[0_24px_60px_-12px_rgba(11,58,99,0.6)] ring-1 ring-white/10">
+            <div className="flex shrink-0 items-center justify-between">
+              <span className="flex items-center gap-3">
+                <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-white text-base font-black text-primary">
+                  ا
+                </span>
+                <span id={titleId} className="text-base font-extrabold">
+                  پنل استادکاران
+                </span>
               </span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="بستن منو"
-                className="flex size-11 items-center justify-center rounded-xl text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
+                className="flex size-11 items-center justify-center rounded-xl text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
               >
                 <CloseIcon className="size-6" />
               </button>
             </div>
-            <NavLinks role={role} onNavigate={() => setOpen(false)} />
-            <div className="mt-auto flex flex-col gap-3 border-t border-white/15 pt-4">{footer}</div>
+            <div className="-mx-1 mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1">
+              <NavLinks role={role} onNavigate={() => setOpen(false)} />
+            </div>
+            <div className="mt-4 flex shrink-0 flex-col gap-3 border-t border-white/15 pt-4">{footer}</div>
           </div>
         </div>
       )}

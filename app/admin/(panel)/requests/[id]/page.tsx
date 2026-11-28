@@ -89,7 +89,7 @@ export default async function RequestDetailPage({ params, searchParams }: Props)
             </dl>
 
             <h2 className="mb-2 mt-5 text-xs font-semibold text-muted">شرح مشکل (به‌نقل از مشتری)</h2>
-            <p className="whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-4 text-sm leading-8 text-foreground">{item.problem}</p>
+            <p className="whitespace-pre-wrap break-words rounded-xl bg-background/60 p-4 text-sm leading-8 text-foreground">{item.problem}</p>
           </section>
 
           <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">

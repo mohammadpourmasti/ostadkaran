@@ -54,7 +54,7 @@ export default async function StaffPage({ searchParams }: Props) {
             اعمال
           </button>
           {filtered && (
-            <Link href="/admin/staff" className="inline-flex h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold text-muted hover:bg-slate-50">
+            <Link href="/admin/staff" className="inline-flex h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold text-muted hover:bg-background/60">
               پاک کردن
             </Link>
           )}

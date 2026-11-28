@@ -91,3 +91,47 @@ export function PhoneRingIcon(props: IconProps) {
     </IconBase>
   );
 }
+
+export function ClockIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </IconBase>
+  );
+}
+
+export function PhoneIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M6.6 3.8h2.7l1.5 4-1.9 1.3a11 11 0 0 0 5.9 5.9l1.3-1.9 4 1.5v2.7a1.9 1.9 0 0 1-2 1.9A15.5 15.5 0 0 1 4.7 5.8a1.9 1.9 0 0 1 1.9-2Z" />
+    </IconBase>
+  );
+}
+
+export function WrenchIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M14.5 6.2a4 4 0 0 0 4.9 4.9l-8.8 8.8a2.2 2.2 0 0 1-3.1-3.1l8.8-8.8a4 4 0 0 0-1.8-1.8Z" />
+      <path d="M13.2 5.1a4 4 0 0 1 5.7 0" />
+    </IconBase>
+  );
+}
+
+export function CheckCircleIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m8.3 12.3 2.5 2.5 4.9-5.2" />
+    </IconBase>
+  );
+}
+
+export function XCircleIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m9 9 6 6M15 9l-6 6" />
+    </IconBase>
+  );
+}

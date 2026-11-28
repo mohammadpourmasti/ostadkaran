@@ -41,12 +41,12 @@ export default async function AdminOverviewPage() {
       <PageHeader title={`سلام ${first}`} description="وضعیت درخواست‌های تعمیر در یک نگاه." />
 
       <section aria-label="آمار درخواست‌ها" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <StatCard label="کل درخواست‌ها" value={total} accent="bg-primary" href="/admin/requests" />
-        <StatCard label="جدید" value={byStatus.new} accent="bg-cta" href="/admin/requests?status=new" />
-        <StatCard label="تماس گرفته‌شده" value={byStatus.contacted} hint="در انتظار پیگیری" accent="bg-sky-500" href="/admin/requests?status=contacted" />
-        <StatCard label="در حال انجام" value={byStatus.in_progress} accent="bg-primary/70" href="/admin/requests?status=in_progress" />
-        <StatCard label="تکمیل‌شده" value={byStatus.completed} accent="bg-accent-strong" href="/admin/requests?status=completed" />
-        <StatCard label="لغوشده" value={byStatus.cancelled} accent="bg-slate-400" href="/admin/requests?status=cancelled" />
+        <StatCard index={0} label="کل درخواست‌ها" value={total} accent="bg-primary" href="/admin/requests" />
+        <StatCard index={1} label="جدید" value={byStatus.new} accent="bg-cta" href="/admin/requests?status=new" />
+        <StatCard index={2} label="تماس گرفته‌شده" value={byStatus.contacted} hint="در انتظار پیگیری" accent="bg-sky-500" href="/admin/requests?status=contacted" />
+        <StatCard index={3} label="در حال انجام" value={byStatus.in_progress} accent="bg-primary/70" href="/admin/requests?status=in_progress" />
+        <StatCard index={4} label="تکمیل‌شده" value={byStatus.completed} accent="bg-accent-strong" href="/admin/requests?status=completed" />
+        <StatCard index={5} label="لغوشده" value={byStatus.cancelled} accent="bg-slate-400" href="/admin/requests?status=cancelled" />
       </section>
 
       {staleNew > 0 && (

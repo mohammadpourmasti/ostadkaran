@@ -89,7 +89,7 @@ export function RequestsFilters({ filters, technicians }: { filters: RequestFilt
           {active && (
             <Link
               href="/admin/requests"
-              className="inline-flex h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold text-muted transition-colors hover:bg-slate-50"
+              className="inline-flex h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold text-muted transition-colors hover:bg-background/60"
             >
               پاک کردن
             </Link>
