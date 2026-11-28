@@ -30,6 +30,8 @@ export type ErrorCodeMetaInput = {
 };
 
 const clean = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
+/** Device or brand name without stray leading/trailing separators ("بوش //" -> "بوش"), so no separator is doubled. */
+const label = (value: string | null | undefined) => clean(value).replace(/^[\s/|\\،,;:.–—-]+|[\s/|\\،,;:.–—-]+$/gu, "");
 const join = (...parts: (string | null | undefined)[]) => parts.map(clean).filter(Boolean).join(" ");
 const firstWord = (value: string) => clean(value).split(" ")[0] ?? "";
 
@@ -68,8 +70,8 @@ function fitCodes(codes: string[], budget: number): string {
  */
 export function buildErrorCodeTitle(input: Pick<ErrorCodeMetaInput, "errorCode" | "brand" | "categoryTitle">): string {
   const codes = splitCodes(input.errorCode);
-  const category = clean(input.categoryTitle);
-  const brand = clean(input.brand);
+  const category = label(input.categoryTitle);
+  const brand = label(input.brand);
   const max = ERROR_CODE_TITLE_MAX;
 
   const make = (count: number, brandText: string) =>
@@ -147,7 +149,7 @@ function composeDescription(head: string, meaning: string, definitive: boolean, 
 
 export function buildErrorCodeDescription(input: ErrorCodeMetaInput): string {
   const max = ERROR_CODE_DESCRIPTION_MAX;
-  const heads = descriptionHeads(splitCodes(input.errorCode), clean(input.categoryTitle), clean(input.brand));
+  const heads = descriptionHeads(splitCodes(input.errorCode), label(input.categoryTitle), label(input.brand));
   const definitive = input.verificationLevel === "verified";
   const meaning = stripRepeatedLead(
     clean(input.meaning),
