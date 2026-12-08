@@ -23,6 +23,7 @@ const statuses: { value: ProductStatusFilter; label: string }[] = [
   { value: "active", label: "نمایش در سایت" },
   { value: "inactive", label: "پنهان" },
   { value: "out_of_stock", label: "ناموجود" },
+  { value: "archived", label: "بایگانی‌شده" },
 ];
 
 const field =
@@ -75,9 +76,9 @@ export default async function ShopProductsPage({ searchParams }: Props) {
         </p>
       )}
 
-      {one(params.deleted) === "1" && (
+      {one(params.archived) === "1" && (
         <p role="status" className="mb-4 rounded-xl border border-teal-700/30 bg-teal-50 px-4 py-3 text-sm text-teal-900">
-          محصول و عکس‌هایش حذف شدند.
+          محصول بایگانی شد. برای دیدن یا برگرداندنش، وضعیت «بایگانی‌شده» را انتخاب کنید.
         </p>
       )}
 
@@ -154,8 +155,12 @@ export default async function ShopProductsPage({ searchParams }: Props) {
                           {p.sku && <> · <span dir="ltr">{p.sku}</span></>}
                         </span>
                         <span className="mt-1.5 flex flex-wrap gap-1.5 text-[0.7rem] font-semibold">
-                          <span className={`rounded-full px-2 py-0.5 ${p.is_active ? "bg-teal-50 text-teal-900" : "bg-slate-100 text-slate-700"}`}>
-                            {p.is_active ? "نمایش در سایت" : "پنهان"}
+                          <span
+                            className={`rounded-full px-2 py-0.5 ${
+                              p.archived_at ? "bg-slate-200 text-slate-800" : p.is_active ? "bg-teal-50 text-teal-900" : "bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            {p.archived_at ? "بایگانی‌شده" : p.is_active ? "نمایش در سایت" : "پنهان"}
                           </span>
                           <span className={`rounded-full px-2 py-0.5 ${p.stock === 0 ? "bg-red-50 text-red-800" : "bg-slate-100 text-slate-700"}`}>
                             {p.stock === 0 ? "ناموجود" : `موجودی ${formatNumber(p.stock)}`}

@@ -27,8 +27,8 @@ const nextConfig: NextConfig = {
     // WebP only: AVIF encoding is several times heavier on CPU and memory, and the production VPS has about
     // 700 MB of usable RAM. The quality difference for photos on this site is negligible.
     formats: ["image/webp"],
-    // Product photos are uploaded with a one-year Cache-Control and a new path per upload, so Next keeps the
-    // optimised copies that long without a global minimumCacheTTL (which would also pin files in /public).
+    // Product photos are uploaded with a 7-day Cache-Control and a new path per upload, so Next keeps the optimised
+    // copies that long without a global minimumCacheTTL (which would also pin files in /public).
     remotePatterns: productImagePatterns(),
   },
   // No Content-Security-Policy yet: it must be written against the real third-party dependencies (fonts are

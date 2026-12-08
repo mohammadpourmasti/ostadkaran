@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/shop/product-card";
+import { AddToCart } from "@/components/shop/add-to-cart";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -98,12 +99,18 @@ export default async function ShopProductPage({ params }: Props) {
           <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
             <p className={`text-2xl font-black ${available ? "text-primary" : "text-muted"}`}>{formatToman(product.price_toman)}</p>
             <p className={`mt-1 text-sm font-semibold ${available ? "text-teal-800" : "text-red-800"}`}>{available ? "موجود در انبار" : "ناموجود"}</p>
-            <p className="mt-4 text-sm leading-7 text-muted">
-              {available
-                ? "خرید آنلاین به‌زودی فعال می‌شود. برای سفارش یا پرسیدن دربارهٔ سازگاری با دستگاهتان تماس بگیرید."
-                : "برای اطلاع از زمان موجود شدن یا قطعهٔ جایگزین تماس بگیرید."}
-            </p>
-            <PhoneCta variant="block" className="mt-3" />
+            {available ? (
+              <div className="mt-4">
+                <AddToCart productId={product.id} maxQuantity={product.stock} />
+                <p className="mt-2 text-xs leading-6 text-muted">
+                  پرداخت آنلاین به‌زودی فعال می‌شود؛ تا آن زمان سبد خرید شما ذخیره می‌ماند. برای سفارش فوری یا پرسیدن دربارهٔ
+                  سازگاری با دستگاهتان تماس بگیرید.
+                </p>
+              </div>
+            ) : (
+              <p className="mt-4 text-sm leading-7 text-muted">برای اطلاع از زمان موجود شدن یا قطعهٔ جایگزین تماس بگیرید.</p>
+            )}
+            <PhoneCta variant={available ? "outline" : "block"} className="mt-3 w-full" />
           </div>
 
           {(product.appliances.length > 0 || product.brands.length > 0) && (

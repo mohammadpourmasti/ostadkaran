@@ -48,7 +48,7 @@ type ProductRow = Omit<PublicProduct, "category" | "price_toman"> & {
 };
 
 /**
- * The single public read path for the shop: only ACTIVE products whose category (if any) is ACTIVE. A failed query
+ * The single public read path for the shop: only ACTIVE, non-archived products whose category (if any) is ACTIVE. A failed query
  * throws, so a database problem never looks like an empty shop (and is never cached as one).
  */
 async function loadPublicCatalog(): Promise<{ categories: PublicCategory[]; products: PublicProduct[] }> {
@@ -61,7 +61,12 @@ async function loadPublicCatalog(): Promise<{ categories: PublicCategory[]; prod
       .eq("is_active", true)
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true }),
-    supabase.from("shop_products").select(productColumns).eq("is_active", true).order("updated_at", { ascending: false }),
+    supabase
+      .from("shop_products")
+      .select(productColumns)
+      .eq("is_active", true)
+      .is("archived_at", null)
+      .order("updated_at", { ascending: false }),
   ]);
 
   if (categories.error || products.error) {

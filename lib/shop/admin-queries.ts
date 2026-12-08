@@ -24,6 +24,7 @@ export type AdminProductRow = {
   price_toman: number;
   stock: number;
   is_active: boolean;
+  archived_at: string | null;
   cover_path: string | null;
   image_count: number;
   updated_at: string;
@@ -49,6 +50,7 @@ export type AdminProduct = {
   price_toman: number;
   stock: number;
   is_active: boolean;
+  archived_at: string | null;
   appliances: string[];
   brands: string[];
   created_at: string;
@@ -56,7 +58,7 @@ export type AdminProduct = {
   images: AdminProductImage[];
 };
 
-export type ProductStatusFilter = "all" | "active" | "inactive" | "out_of_stock";
+export type ProductStatusFilter = "all" | "active" | "inactive" | "out_of_stock" | "archived";
 
 /** True when the shop migration has not been applied yet (function missing). */
 export function isMissingShopSchema(error: { code?: string } | null): boolean {
@@ -81,7 +83,7 @@ export async function listAdminProducts(filters: {
   pageSize: number;
 }): Promise<ShopResult<{ rows: AdminProductRow[]; total: number }>> {
   const supabase = await createSupabaseSessionClient();
-  const { data, error } = await supabase.rpc("admin_shop_list_products", {
+  const { data, error } = await supabase.rpc("admin_shop_list_products_v2", {
     p_search: filters.search || null,
     p_category: filters.categoryId,
     p_status: filters.status,
@@ -104,6 +106,7 @@ export async function listAdminProducts(filters: {
         price_toman: Number(row.price_toman),
         stock: row.stock,
         is_active: row.is_active,
+        archived_at: row.archived_at,
         cover_path: row.cover_path,
         image_count: row.image_count,
         updated_at: row.updated_at,
@@ -120,5 +123,5 @@ export async function getAdminProduct(id: string): Promise<ShopResult<AdminProdu
   if (error) throw new Error("shop_product_query_failed");
   if (!data) return { status: "ok", data: null };
   const product = data as AdminProduct;
-  return { status: "ok", data: { ...product, price_toman: Number(product.price_toman) } };
+  return { status: "ok", data: { ...product, archived_at: product.archived_at ?? null, price_toman: Number(product.price_toman) } };
 }

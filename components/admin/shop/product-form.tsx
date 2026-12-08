@@ -59,10 +59,13 @@ export function ProductForm({
   initial,
   categories,
   hasImages,
+  archived = false,
 }: {
   initial: ProductFormInitial;
   categories: { id: string; name: string; is_active: boolean }[];
   hasImages: boolean;
+  /** Archived products stay hidden until restored (the database refuses to show them). */
+  archived?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(saveProductAction, idleState);
   const [slug, setSlug] = useState(initial.slug);
@@ -247,11 +250,13 @@ export function ProductForm({
 
       <div className="rounded-xl border border-border p-4">
         <label className="flex min-h-11 items-center gap-2.5 text-sm font-semibold">
-          <input type="checkbox" name="isActive" defaultChecked={initial.isActive} disabled={pending} className="size-4 accent-teal-700" />
+          <input type="checkbox" name="isActive" defaultChecked={initial.isActive && !archived} disabled={pending || archived} className="size-4 accent-teal-700" />
           نمایش در سایت
         </label>
         <p className="text-xs leading-6 text-muted">
-          {creating
+          {archived
+            ? "این محصول بایگانی شده است؛ برای نمایش، اول آن را از بایگانی برگردانید (پایین همین صفحه)."
+            : creating
             ? "پیشنهاد: اول محصول را پنهان ذخیره کنید، عکس‌ها را اضافه کنید و بعد نمایش را روشن کنید."
             : hasImages
               ? "اگر خاموش باشد، محصول در سایت دیده نمی‌شود ولی اطلاعاتش می‌ماند."

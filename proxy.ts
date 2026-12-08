@@ -2,9 +2,13 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /*
- * Helper layer only: refreshes the Supabase session cookie and sends visitors without a session to the login
- * page. It is NOT the access control. Roles are enforced in lib/admin/auth.ts (requireStaff) on every page and
- * Server Action, and again inside the database functions.
+ * Helper layer only: refreshes the Supabase session cookie and sends visitors without a session to the right login
+ * page. It is NOT the access control:
+ *   - /admin: roles are enforced in lib/admin/auth.ts (requireStaff) on every page and Server Action, and again inside
+ *     the database functions. Signed-out visitors go to /admin/login (staff, email).
+ *   - /account, /shop/cart: customer data is protected by RLS / auth.uid()-scoped functions; signed-out visitors to
+ *     /account go to /account/login (customers, phone + SMS code). The cart also works for guests.
+ * The two areas never redirect into each other.
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -12,11 +16,16 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const { pathname } = request.nextUrl;
-  const isLogin = pathname === "/admin/login";
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isAdminLogin = pathname === "/admin/login";
+  const isAccount = pathname === "/account" || pathname.startsWith("/account/");
+  const isAccountLogin = pathname === "/account/login";
 
   if (!url || !key) {
-    // Not configured: only the login page (which explains the problem) is reachable.
-    return isLogin ? response : NextResponse.redirect(new URL("/admin/login", request.url));
+    // Not configured: only the login pages (which explain the problem) are reachable.
+    if (isAdmin) return isAdminLogin ? response : NextResponse.redirect(new URL("/admin/login", request.url));
+    if (isAccount && !isAccountLogin) return NextResponse.redirect(new URL("/account/login", request.url));
+    return response;
   }
 
   const supabase = createServerClient(url, key, {
@@ -34,16 +43,22 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getUser();
 
-  if (!data.user && !isLogin) {
+  if (isAdmin && !data.user && !isAdminLogin) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 
-  // Everything under /admin is private and must never be cached or indexed.
+  if (isAccount && !data.user && !isAccountLogin) {
+    const login = new URL("/account/login", request.url);
+    login.searchParams.set("next", pathname);
+    return NextResponse.redirect(login);
+  }
+
+  // Private areas must never be cached or indexed.
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*", "/account", "/account/:path*", "/shop/cart"],
 };

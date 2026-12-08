@@ -8,3 +8,5 @@ grant usage on schema public to anon, authenticated, service_role;
 -- Supabase Storage: only the bucket table the shop migration (20261207120000) writes to.
 create schema storage;
 create table storage.buckets (id text primary key, name text not null, public boolean default false, file_size_limit bigint, allowed_mime_types text[]);
+-- Phone column used by customer sign-in (Supabase stores it without the leading +).
+alter table auth.users add column if not exists phone text;

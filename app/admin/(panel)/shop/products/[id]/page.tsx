@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { SetupRequired } from "@/components/admin/setup-required";
-import { DeleteProductForm } from "@/components/admin/shop/delete-product-form";
+import { ArchiveProductForm } from "@/components/admin/shop/archive-product-form";
 import { ProductForm } from "@/components/admin/shop/product-form";
 import { ProductImages } from "@/components/admin/shop/product-images";
 import { requireManager } from "@/lib/admin/require-manager";
@@ -41,7 +41,9 @@ export default async function EditProductPage({ params, searchParams }: Props) {
       <PageHeader
         title={p.name}
         description={
-          !p.is_active
+          p.archived_at
+            ? "بایگانی‌شده: در سایت و سبد خرید دیده نمی‌شود."
+            : !p.is_active
             ? "پنهان: در سایت دیده نمی‌شود."
             : isShopPublic()
               ? "در سایت نمایش داده می‌شود."
@@ -95,15 +97,19 @@ export default async function EditProductPage({ params, searchParams }: Props) {
             }}
             categories={categories.data}
             hasImages={p.images.length > 0}
+            archived={Boolean(p.archived_at)}
           />
         </section>
       </div>
 
-      <section aria-labelledby="danger-heading" className="mt-5 rounded-2xl border border-red-200 bg-surface p-4 shadow-sm sm:p-6">
-        <h2 id="danger-heading" className="mb-3 text-lg font-extrabold text-red-800">
-          حذف محصول
+      <section
+        aria-labelledby="archive-heading"
+        className={`mt-5 rounded-2xl border bg-surface p-4 shadow-sm sm:p-6 ${p.archived_at ? "border-border" : "border-red-200"}`}
+      >
+        <h2 id="archive-heading" className={`mb-3 text-lg font-extrabold ${p.archived_at ? "text-primary" : "text-red-800"}`}>
+          {p.archived_at ? "برگرداندن از بایگانی" : "بایگانی محصول"}
         </h2>
-        <DeleteProductForm productId={p.id} productName={p.name} />
+        <ArchiveProductForm productId={p.id} productName={p.name} archived={Boolean(p.archived_at)} />
       </section>
     </>
   );

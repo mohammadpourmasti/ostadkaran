@@ -107,7 +107,8 @@ function PhotoEditor({ productId, onDone }: { productId: string; onDone: (state:
         .from(PRODUCT_IMAGE_BUCKET)
         .uploadToSignedUrl(ticket.path, ticket.token, prepared.blob, {
           contentType: prepared.format === "webp" ? "image/webp" : "image/jpeg",
-          cacheControl: "31536000",
+          // 7 days: long enough for the CDN, short enough that a deleted photo stops being served soon.
+          cacheControl: "604800",
         });
       if (uploadError) {
         setError("آپلود عکس انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");

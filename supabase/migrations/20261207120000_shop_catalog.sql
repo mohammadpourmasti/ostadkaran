@@ -31,7 +31,8 @@
 -- HOW TO TEST (read-only checks after applying; try the actions on a TEST project first)
 --   select tablename, rowsecurity from pg_tables where schemaname = 'public' and tablename like 'shop\_%';  -- all t
 --   select count(*) from information_schema.role_table_grants where table_schema = 'public'
---     and table_name like 'shop\_%' and grantee in ('anon', 'authenticated');                               -- 0
+--     and table_name in ('shop_categories', 'shop_products', 'shop_product_images')
+--     and grantee in ('anon', 'authenticated');                                                             -- 0
 --   select has_function_privilege('anon', 'public.admin_shop_list_categories()', 'execute');              -- false
 --   select id, public, file_size_limit, allowed_mime_types from storage.buckets where id = 'product-images';
 --   As a signed-in operator: select public.admin_shop_save_category(null, 'test', 'تست', null, 0, true);   -- not_allowed
@@ -78,13 +79,20 @@ begin
     raise exception 'Supabase Storage (storage.buckets) is not available. Aborting without changes.';
   end if;
 
+  -- Re-running this file after 20261207130000 would put back the permanent delete and the unlimited save function.
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'shop_products' and column_name = 'archived_at') then
+    raise exception '20261207130000_shop_archive_and_limits is already applied; this earlier migration must not be re-run. Aborting without changes.';
+  end if;
+
   foreach v_table in array array['shop_categories', 'shop_products', 'shop_product_images'] loop
     if to_regclass('public.' || v_table) is not null then
+      -- At least the columns this migration creates (later additive migrations, e.g. archived_at, may add more).
       v_expected := case v_table when 'shop_categories' then 9 when 'shop_products' then 16 else 9 end;
       select count(*) into v_matching
         from information_schema.columns
        where table_schema = 'public' and table_name = v_table;
-      if v_matching <> v_expected then
+      if v_matching < v_expected then
         raise exception 'public.% already exists with an unexpected shape. Aborting without changes.', v_table;
       end if;
     end if;

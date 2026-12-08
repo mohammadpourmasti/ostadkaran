@@ -25,8 +25,12 @@ function describeShopError(error: { code?: string; message?: string; details?: s
   if (text.includes("invalid_price")) return "قیمت معتبر نیست.";
   if (text.includes("invalid_stock")) return "موجودی معتبر نیست.";
   if (text.includes("invalid_appliances") || text.includes("invalid_brands")) return "لوازم یا برندهای سازگار معتبر نیستند.";
-  if (text.includes("category_not_empty") || error.code === "23503") return "این دسته هنوز محصول دارد؛ اول محصولاتش را به دستهٔ دیگری ببرید.";
+  // 23503 only for the category foreign key (a product saved into a category deleted at the same moment, or the
+  // category delete racing a new product); any other foreign-key error keeps the generic message.
+  if (text.includes("category_not_empty") || (error.code === "23503" && text.includes("shop_products_category_id_fkey"))) return "این دسته هنوز محصول دارد؛ اول محصولاتش را به دستهٔ دیگری ببرید.";
   if (text.includes("category_not_found")) return "دسته‌بندی پیدا نشد.";
+  if (text.includes("product_limit")) return "فروشگاه حداکثر ۵۰ محصول فعال دارد؛ برای محصول تازه، یک محصول را بایگانی کنید.";
+  if (text.includes("product_archived")) return "این محصول بایگانی شده است؛ اول آن را از بایگانی برگردانید.";
   if (text.includes("product_not_found")) return "محصول پیدا نشد.";
   if (text.includes("image_not_found")) return "عکس پیدا نشد.";
   if (text.includes("too_many_images")) return "هر محصول حداکثر ۸ عکس دارد.";
@@ -131,21 +135,39 @@ export async function saveProductAction(_previous: ActionState, formData: FormDa
   return { status: "success", message: "تغییرات محصول ذخیره شد.", nonce: Date.now() };
 }
 
-export async function deleteProductAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+/**
+ * Products are archived, never permanently deleted, so later orders can keep pointing at them. An archived product is
+ * hidden from the site and from carts, keeps its photos, and can be restored (it comes back hidden).
+ */
+export async function archiveProductAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
   const denied = await requireShopManager();
   if (denied) return { status: "error", message: denied };
 
   const id = String(formData.get("id") ?? "");
   if (!UUID.test(id)) return { status: "error", message: "شناسهٔ محصول نامعتبر است." };
-  if (formData.get("confirm") !== "on") return { status: "error", message: "برای حذف، تأیید را علامت بزنید." };
+  if (formData.get("confirm") !== "on") return { status: "error", message: "برای بایگانی، تأیید را علامت بزنید." };
 
   const supabase = await createSupabaseSessionClient();
-  const { data, error } = await supabase.rpc("admin_shop_delete_product", { p_id: id });
+  const { error } = await supabase.rpc("admin_shop_archive_product", { p_id: id });
   if (error) return { status: "error", message: describeShopError(error) };
 
-  await removeFiles(Array.isArray(data) ? (data as string[]) : []);
-  revalidateShop();
-  redirect("/admin/shop?deleted=1");
+  revalidateShop(id);
+  redirect("/admin/shop?archived=1");
+}
+
+export async function restoreProductAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await requireShopManager();
+  if (denied) return { status: "error", message: denied };
+
+  const id = String(formData.get("id") ?? "");
+  if (!UUID.test(id)) return { status: "error", message: "شناسهٔ محصول نامعتبر است." };
+
+  const supabase = await createSupabaseSessionClient();
+  const { error } = await supabase.rpc("admin_shop_restore_product", { p_id: id });
+  if (error) return { status: "error", message: describeShopError(error) };
+
+  revalidateShop(id);
+  return { status: "success", message: "محصول از بایگانی برگشت؛ هنوز پنهان است. بعد از بررسی، «نمایش در سایت» را روشن کنید.", nonce: Date.now() };
 }
 
 // ---------- Photos ----------
