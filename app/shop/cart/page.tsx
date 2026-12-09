@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CartLineControls, CleanCartButton } from "@/components/shop/cart-line-controls";
+import { PriceTag } from "@/components/shop/price-tag";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { PhoneCta } from "@/components/ui/phone-cta";
 import { getCart } from "@/lib/shop/cart";
@@ -73,10 +74,13 @@ export default async function CartPage() {
                       {unavailable ? (
                         <p className="text-sm font-semibold text-red-800">ناموجود؛ این کالا الان قابل خرید نیست.</p>
                       ) : (
-                        <p className="text-sm text-muted">
-                          {formatToman(line.priceToman)} × {persian.format(line.quantity)} ={" "}
-                          <span className="font-extrabold text-primary">{formatToman(line.priceToman * line.quantity)}</span>
-                        </p>
+                        <div className="flex flex-col gap-1 text-sm text-muted">
+                          <PriceTag price={line.priceToman} listPrice={line.listPriceToman} />
+                          <p>
+                            × {persian.format(line.quantity)} ={" "}
+                            <span className="font-extrabold text-primary">{formatToman(line.priceToman * line.quantity)}</span>
+                          </p>
+                        </div>
                       )}
                       {tooMany && (
                         <p className="text-sm font-semibold text-amber-900">فقط {persian.format(line.availableQuantity)} عدد موجود است.</p>
@@ -108,18 +112,30 @@ export default async function CartPage() {
                 <dd className="font-black text-primary">{formatToman(cart.subtotalToman)}</dd>
               </div>
             </dl>
-            <p className="mt-3 text-xs leading-6 text-muted">هزینهٔ ارسال و تخفیف‌ها در مرحلهٔ تکمیل خرید محاسبه می‌شوند.</p>
-            <button
-              type="button"
-              disabled
-              aria-describedby="checkout-soon"
-              className="mt-4 inline-flex h-12 w-full cursor-not-allowed items-center justify-center rounded-xl bg-primary/40 text-sm font-bold text-white"
-            >
-              تکمیل خرید و پرداخت
-            </button>
-            <p id="checkout-soon" className="mt-2 text-xs leading-6 text-muted">
-              پرداخت آنلاین به‌زودی فعال می‌شود. برای سفارش فوری تماس بگیرید:
-            </p>
+            <p className="mt-3 text-xs leading-6 text-muted">هزینهٔ ارسال و کد تخفیف در مرحلهٔ تکمیل خرید محاسبه می‌شوند.</p>
+            {cart.hasProblems || cart.subtotalToman === 0 ? (
+              <>
+                <button
+                  type="button"
+                  disabled
+                  aria-describedby="checkout-blocked"
+                  className="mt-4 inline-flex h-12 w-full cursor-not-allowed items-center justify-center rounded-xl bg-primary/40 text-sm font-bold text-white"
+                >
+                  تکمیل خرید
+                </button>
+                <p id="checkout-blocked" className="mt-2 text-xs leading-6 text-muted">
+                  اول کالاهای ناموجود را از سبد خارج یا سبد را هماهنگ کنید.
+                </p>
+              </>
+            ) : (
+              <Link
+                href={cart.owner === "customer" ? "/shop/checkout" : "/account/login?next=/shop/checkout"}
+                className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-sm font-bold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {cart.owner === "customer" ? "تکمیل خرید" : "ورود و تکمیل خرید"}
+              </Link>
+            )}
+            <p className="mt-3 text-xs leading-6 text-muted">برای سفارش فوری یا پرسش دربارهٔ کالا تماس بگیرید:</p>
             <PhoneCta variant="outline" className="mt-2 w-full" />
             {cart.owner === "guest" && (
               <p className="mt-4 rounded-xl bg-background p-3 text-xs leading-6 text-foreground">

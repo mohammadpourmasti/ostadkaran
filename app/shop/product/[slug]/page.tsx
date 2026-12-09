@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/shop/product-card";
 import { AddToCart } from "@/components/shop/add-to-cart";
+import { PriceTag } from "@/components/shop/price-tag";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -97,7 +98,7 @@ export default async function ShopProductPage({ params }: Props) {
           {product.short_description && <p className="leading-8 text-muted">{product.short_description}</p>}
 
           <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
-            <p className={`text-2xl font-black ${available ? "text-primary" : "text-muted"}`}>{formatToman(product.price_toman)}</p>
+            <PriceTag price={product.price_toman} listPrice={product.list_price_toman} muted={!available} size="lg" />
             <p className={`mt-1 text-sm font-semibold ${available ? "text-teal-800" : "text-red-800"}`}>{available ? "موجود در انبار" : "ناموجود"}</p>
             {available ? (
               <div className="mt-4">

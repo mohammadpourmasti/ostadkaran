@@ -58,6 +58,9 @@ export default async function AccountPage() {
         <Link href="/account/addresses" className={linkCard}>
           نشانی‌های ارسال <span aria-hidden="true">←</span>
         </Link>
+        <Link href="/account/orders" className={linkCard}>
+          سفارش‌های من <span aria-hidden="true">←</span>
+        </Link>
         <Link href="/shop/cart" className={linkCard}>
           سبد خرید <span aria-hidden="true">←</span>
         </Link>

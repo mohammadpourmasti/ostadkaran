@@ -44,6 +44,11 @@ begin
      or to_regprocedure('public.admin_shop_archive_product(uuid)') is null then
     raise exception 'Apply 20261101100000, 20261207120000 and 20261207130000 first. Aborting without changes.';
   end if;
+
+  -- Re-running this file after 20261209120000 would put back the old cart functions (list price, old result shape).
+  if to_regclass('public.shop_settings') is not null then
+    raise exception '20261209120000_shop_orders_discounts is already applied; this earlier migration must not be re-run. Aborting without changes.';
+  end if;
 end
 $$;
 

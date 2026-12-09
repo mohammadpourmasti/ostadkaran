@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { PublicProduct } from "@/lib/shop/catalog";
 import { productImageUrl, shopProductPath } from "@/lib/shop/config";
-import { formatToman } from "@/lib/shop/format";
+import { PriceTag } from "./price-tag";
 
 export function ProductCard({ product, priority = false }: { product: PublicProduct; priority?: boolean }) {
   const cover = product.images[0];
@@ -33,8 +33,8 @@ export function ProductCard({ product, priority = false }: { product: PublicProd
       <span className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
         {product.category && <span className="text-xs text-muted">{product.category.name}</span>}
         <span className="line-clamp-2 text-sm font-bold leading-7 text-foreground sm:text-base">{product.name}</span>
-        <span className={`mt-auto text-sm font-extrabold sm:text-base ${available ? "text-primary" : "text-muted"}`}>
-          {formatToman(product.price_toman)}
+        <span className="mt-auto">
+          <PriceTag price={product.price_toman} listPrice={product.list_price_toman} muted={!available} />
         </span>
       </span>
     </Link>

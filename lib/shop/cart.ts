@@ -20,8 +20,10 @@ export type CartLine = {
   name: string;
   coverPath: string | null;
   quantity: number;
-  /** Current price from the database (toman). */
+  /** Current price from the database (toman), after discounts. */
   priceToman: number;
+  /** Price before discounts (equals priceToman when none applies). */
+  listPriceToman: number;
   /** Price when the customer added it; only used to show "price changed". Null for guest lines. */
   priceSeenToman: number | null;
   /** How many can be bought right now (0 = unavailable: hidden, archived, out of stock or removed). */
@@ -87,6 +89,7 @@ type CustomerCartRow = {
   cover_path: string | null;
   quantity: number;
   price_toman: number | string;
+  list_price_toman: number | string;
   price_seen_toman: number | string;
   available_quantity: number;
   line_total_toman: number | string;
@@ -106,6 +109,7 @@ async function customerCart(): Promise<CartView> {
       coverPath: row.cover_path,
       quantity: row.quantity,
       priceToman: price,
+      listPriceToman: Number(row.list_price_toman),
       priceSeenToman: Number(row.price_seen_toman),
       availableQuantity: available,
       lineTotalToman: row.quantity <= available ? price * row.quantity : 0,
@@ -130,6 +134,7 @@ async function guestCart(): Promise<CartView> {
         coverPath: null,
         quantity: line.quantity,
         priceToman: 0,
+        listPriceToman: 0,
         priceSeenToman: null,
         availableQuantity: 0,
         lineTotalToman: 0,
@@ -143,6 +148,7 @@ async function guestCart(): Promise<CartView> {
       coverPath: product.images[0]?.storage_path ?? null,
       quantity: line.quantity,
       priceToman: product.price_toman,
+      listPriceToman: product.list_price_toman,
       priceSeenToman: null,
       availableQuantity: available,
       lineTotalToman: line.quantity <= available ? product.price_toman * line.quantity : 0,

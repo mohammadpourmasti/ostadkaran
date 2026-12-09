@@ -3,7 +3,7 @@
 import { isSpecialty } from "@/lib/admin/specialties";
 import { confirmedBrands } from "@/data/brands";
 import { SLUG_PATTERN } from "./config";
-import { normalizePersianText, toLatinNumber } from "./format";
+import { normalizeCouponCode, normalizePersianText, toLatinNumber } from "./format";
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; message: string };
 
@@ -122,5 +122,162 @@ export function parseProductInput(formData: FormData): Parsed<ProductInput> {
       appliances,
       brands,
     },
+  };
+}
+
+// ---------- Discounts, coupons, settings (phase 3) ----------
+
+export type DiscountInput = {
+  id: string | null;
+  name: string;
+  productId: string | null;
+  categoryId: string | null;
+  kind: "percent" | "fixed";
+  value: number;
+  startsOn: string | null;
+  endsOn: string | null;
+  isActive: boolean;
+};
+
+export type CouponInput = {
+  id: string | null;
+  code: string;
+  kind: "percent" | "fixed";
+  value: number;
+  maxDiscount: number | null;
+  minCart: number;
+  maxUses: number | null;
+  maxPerCustomer: number | null;
+  startsOn: string | null;
+  endsOn: string | null;
+  isActive: boolean;
+};
+
+export type SettingsInput = {
+  shipping: number;
+  freeFrom: number | null;
+  onlineMinutes: number;
+  manualEnabled: boolean;
+  manualHours: number;
+  instructions: string;
+};
+
+/** yyyy-mm-dd from an <input type="date">; empty means "no limit". undefined = malformed. */
+function optionalDate(formData: FormData, name: string): string | null | undefined {
+  const raw = field(formData, name).trim();
+  if (!raw) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return undefined;
+  const date = new Date(`${raw}T12:00:00Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== raw ? undefined : raw;
+}
+
+function optionalNumber(formData: FormData, name: string): number | null | undefined {
+  const raw = field(formData, name).trim();
+  if (!raw) return null;
+  return wholeNumber(raw) ?? undefined;
+}
+
+function discountKind(formData: FormData): "percent" | "fixed" | null {
+  const kind = field(formData, "kind");
+  return kind === "percent" || kind === "fixed" ? kind : null;
+}
+
+export function parseDiscountInput(formData: FormData): Parsed<DiscountInput> {
+  const id = optionalId(formData, "id");
+  if (id === undefined) return { ok: false, message: "شناسهٔ تخفیف نامعتبر است." };
+  const name = field(formData, "name").replace(/\s+/g, " ").trim();
+  const target = field(formData, "target");
+  const productId = optionalId(formData, "productId");
+  const categoryId = optionalId(formData, "categoryId");
+  const kind = discountKind(formData);
+  const value = wholeNumber(field(formData, "value"));
+  const startsOn = optionalDate(formData, "startsOn");
+  const endsOn = optionalDate(formData, "endsOn");
+
+  if (name.length < 2 || name.length > 80) return { ok: false, message: "نام تخفیف باید بین ۲ تا ۸۰ نویسه باشد." };
+  if (target !== "product" && target !== "category") return { ok: false, message: "مشخص کنید تخفیف برای محصول است یا دسته‌بندی." };
+  if (productId === undefined || categoryId === undefined) return { ok: false, message: "محصول یا دستهٔ انتخاب‌شده معتبر نیست." };
+  if (target === "product" && !productId) return { ok: false, message: "یک محصول انتخاب کنید." };
+  if (target === "category" && !categoryId) return { ok: false, message: "یک دسته‌بندی انتخاب کنید." };
+  if (!kind) return { ok: false, message: "نوع تخفیف را انتخاب کنید." };
+  if (value === null || value < 1) return { ok: false, message: "مقدار تخفیف را به‌صورت عدد صحیح وارد کنید." };
+  if (kind === "percent" && value > 90) return { ok: false, message: "تخفیف درصدی حداکثر ۹۰ درصد است." };
+  if (startsOn === undefined || endsOn === undefined) return { ok: false, message: "تاریخ معتبر نیست." };
+  if (startsOn && endsOn && startsOn > endsOn) return { ok: false, message: "تاریخ پایان باید بعد از تاریخ شروع باشد." };
+
+  return {
+    ok: true,
+    value: {
+      id,
+      name,
+      productId: target === "product" ? productId : null,
+      categoryId: target === "category" ? categoryId : null,
+      kind,
+      value,
+      startsOn,
+      endsOn,
+      isActive: formData.get("isActive") === "on",
+    },
+  };
+}
+
+export function parseCouponInput(formData: FormData): Parsed<CouponInput> {
+  const id = optionalId(formData, "id");
+  if (id === undefined) return { ok: false, message: "شناسهٔ کد نامعتبر است." };
+  const code = normalizeCouponCode(field(formData, "code"));
+  const kind = discountKind(formData);
+  const value = wholeNumber(field(formData, "value"));
+  const maxDiscount = optionalNumber(formData, "maxDiscount");
+  const minCart = optionalNumber(formData, "minCart");
+  const maxUses = optionalNumber(formData, "maxUses");
+  const maxPerCustomer = optionalNumber(formData, "maxPerCustomer");
+  const startsOn = optionalDate(formData, "startsOn");
+  const endsOn = optionalDate(formData, "endsOn");
+
+  if (!/^[A-Z0-9_-]{3,30}$/.test(code)) return { ok: false, message: "کد فقط حروف انگلیسی، عدد، خط تیره و زیرخط (۳ تا ۳۰ نویسه) باشد." };
+  if (!kind) return { ok: false, message: "نوع تخفیف را انتخاب کنید." };
+  if (value === null || value < 1) return { ok: false, message: "مقدار تخفیف را به‌صورت عدد صحیح وارد کنید." };
+  if (kind === "percent" && value > 90) return { ok: false, message: "تخفیف درصدی حداکثر ۹۰ درصد است." };
+  if (maxDiscount === undefined || (maxDiscount !== null && maxDiscount < 1)) return { ok: false, message: "سقف تخفیف معتبر نیست." };
+  if (minCart === undefined) return { ok: false, message: "حداقل مبلغ سبد معتبر نیست." };
+  if (maxUses === undefined || (maxUses !== null && maxUses < 1)) return { ok: false, message: "سقف کل دفعات استفاده معتبر نیست." };
+  if (maxPerCustomer === undefined || (maxPerCustomer !== null && maxPerCustomer < 1)) return { ok: false, message: "سقف استفاده برای هر مشتری معتبر نیست." };
+  if (startsOn === undefined || endsOn === undefined) return { ok: false, message: "تاریخ معتبر نیست." };
+  if (startsOn && endsOn && startsOn > endsOn) return { ok: false, message: "تاریخ پایان باید بعد از تاریخ شروع باشد." };
+
+  return {
+    ok: true,
+    value: {
+      id,
+      code,
+      kind,
+      value,
+      maxDiscount: kind === "percent" ? maxDiscount : null,
+      minCart: minCart ?? 0,
+      maxUses,
+      maxPerCustomer,
+      startsOn,
+      endsOn,
+      isActive: formData.get("isActive") === "on",
+    },
+  };
+}
+
+export function parseSettingsInput(formData: FormData): Parsed<SettingsInput> {
+  const shipping = wholeNumber(field(formData, "shipping") || "0");
+  const freeFrom = optionalNumber(formData, "freeFrom");
+  const onlineMinutes = wholeNumber(field(formData, "onlineMinutes") || "30");
+  const manualHours = wholeNumber(field(formData, "manualHours") || "24");
+  const instructions = field(formData, "instructions").trim();
+
+  if (shipping === null || shipping > 100_000_000) return { ok: false, message: "هزینهٔ ارسال را به تومان و به‌صورت عدد صحیح وارد کنید (۰ برای رایگان)." };
+  if (freeFrom === undefined || (freeFrom !== null && freeFrom < 1)) return { ok: false, message: "حداقل مبلغ ارسال رایگان معتبر نیست (خالی = همیشه با هزینه)." };
+  if (onlineMinutes === null || onlineMinutes < 10 || onlineMinutes > 1440) return { ok: false, message: "مدت رزرو پرداخت آنلاین بین ۱۰ تا ۱۴۴۰ دقیقه باشد." };
+  if (manualHours === null || manualHours < 1 || manualHours > 168) return { ok: false, message: "مدت رزرو پرداخت دستی بین ۱ تا ۱۶۸ ساعت باشد." };
+  if (instructions.length > 1000) return { ok: false, message: "راهنمای پرداخت حداکثر ۱۰۰۰ نویسه است." };
+
+  return {
+    ok: true,
+    value: { shipping, freeFrom, onlineMinutes, manualEnabled: formData.get("manualEnabled") === "on", manualHours, instructions },
   };
 }

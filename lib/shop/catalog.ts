@@ -29,7 +29,10 @@ export type PublicProduct = {
   name: string;
   short_description: string | null;
   description: string | null;
+  /** Current selling price (after the best active discount). */
   price_toman: number;
+  /** Price before any discount; equal to price_toman when nothing applies. */
+  list_price_toman: number;
   stock: number;
   appliances: string[];
   brands: string[];
@@ -42,7 +45,7 @@ const productColumns =
   "id, slug, sku, name, short_description, description, price_toman, stock, appliances, brands, updated_at, " +
   "category:shop_categories(slug, name, is_active), images:shop_product_images(storage_path, alt, width, height, sort_order)";
 
-type ProductRow = Omit<PublicProduct, "category" | "price_toman"> & {
+type ProductRow = Omit<PublicProduct, "category" | "price_toman" | "list_price_toman"> & {
   price_toman: number | string;
   category: { slug: string; name: string; is_active: boolean } | null;
 };
@@ -54,7 +57,15 @@ type ProductRow = Omit<PublicProduct, "category" | "price_toman"> & {
 async function loadPublicCatalog(): Promise<{ categories: PublicCategory[]; products: PublicProduct[] }> {
   const supabase = createSupabaseAdminClient();
 
-  const [categories, products] = await Promise.all([
+  // Release unpaid orders whose reservation ran out, so their stock is on sale again. Best effort: the function does
+  // not exist until the orders migration is applied, and a failure must never hide the shop.
+  try {
+    await supabase.rpc("shop_expire_unpaid_orders");
+  } catch {
+    // ignored on purpose
+  }
+
+  const [categories, products, prices] = await Promise.all([
     supabase
       .from("shop_categories")
       .select("id, slug, name, description, sort_order, updated_at")
@@ -67,6 +78,8 @@ async function loadPublicCatalog(): Promise<{ categories: PublicCategory[]; prod
       .eq("is_active", true)
       .is("archived_at", null)
       .order("updated_at", { ascending: false }),
+    // One SQL function decides every storefront price (discounts included), so the shop, the cart and checkout agree.
+    supabase.rpc("shop_public_prices"),
   ]);
 
   if (categories.error || products.error) {
@@ -74,11 +87,22 @@ async function loadPublicCatalog(): Promise<{ categories: PublicCategory[]; prod
     throw new Error("shop_catalog_query_failed");
   }
 
+  // Until the orders/discounts migration is applied the function does not exist: show list prices instead of failing.
+  const priceMissing = prices.error?.code === "PGRST202" || prices.error?.code === "42883";
+  if (prices.error && !priceMissing) {
+    console.error("[shop] price_query_failed", prices.error.message);
+    throw new Error("shop_catalog_query_failed");
+  }
+  const effective = new Map(
+    ((prices.data ?? []) as { product_id: string; price_toman: number | string }[]).map((row) => [row.product_id, Number(row.price_toman)]),
+  );
+
   const visible = ((products.data ?? []) as unknown as ProductRow[])
     .filter((row) => !row.category || row.category.is_active)
     .map((row) => ({
       ...row,
-      price_toman: Number(row.price_toman),
+      list_price_toman: Number(row.price_toman),
+      price_toman: effective.get(row.id) ?? Number(row.price_toman),
       category: row.category ? { slug: row.category.slug, name: row.category.name } : null,
       images: [...(row.images ?? [])].sort((a, b) => a.sort_order - b.sort_order),
     }));

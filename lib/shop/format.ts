@@ -19,7 +19,25 @@ export function toLatinNumber(value: string): string {
   return /^\d{1,3}(\.\d{3})+$/.test(latin) ? latin.replace(/\./g, "") : latin;
 }
 
+/** Coupon codes: Persian/Arabic digits -> latin, trimmed, upper-case ("save۱۰ " -> "SAVE10"). */
+export function normalizeCouponCode(value: string): string {
+  return value
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .trim()
+    .toUpperCase();
+}
+
 /** Arabic yeh/kaf -> Persian (so search finds a name typed with either keyboard layout) and \r\n -> \n. */
 export function normalizePersianText(value: string): string {
   return value.replace(/\r\n?/g, "\n").replace(/ي/g, "ی").replace(/ى/g, "ی").replace(/ك/g, "ک");
+}
+
+const dayWithYear = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "medium", timeZone: "Asia/Tehran" });
+
+/** "2026-12-20" (a date without time) -> Persian calendar date, or "" when empty. */
+export function formatDateOnly(day: string | null): string {
+  if (!day) return "";
+  const date = new Date(`${day}T12:00:00+03:30`);
+  return Number.isNaN(date.getTime()) ? day : dayWithYear.format(date);
 }
