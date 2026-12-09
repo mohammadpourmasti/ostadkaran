@@ -31,6 +31,9 @@ export function CheckoutForm({ addresses, initialPreview }: { addresses: Checkou
   const [addressId, setAddressId] = useState(addresses.find((a) => a.is_default)?.id ?? addresses[0]?.id ?? "");
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState("");
+  // The last code the customer sent with «اعمال» (accepted or rejected). A rejected code leaves nothing applied, so the
+  // customer can still order without it; only a code that was typed but never sent blocks the order.
+  const [triedCoupon, setTriedCoupon] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
   const [couponIsError, setCouponIsError] = useState(false);
   const [message, setMessage] = useState("");
@@ -39,7 +42,9 @@ export function CheckoutForm({ addresses, initialPreview }: { addresses: Checkou
 
   const blocked = preview.problem_lines > 0 || preview.subtotal_toman === 0 || !preview.manual_payment_enabled;
   // The typed code differs from the one the totals were calculated with: it must be applied first.
-  const couponDirty = normalizeCouponCode(couponInput) !== appliedCoupon;
+  // An empty field with nothing applied is always clean (e.g. after clearing a rejected code).
+  const typedCoupon = normalizeCouponCode(couponInput);
+  const couponDirty = typedCoupon !== triedCoupon && !(typedCoupon === "" && appliedCoupon === "");
 
   function applyCoupon() {
     setCouponMessage("");
@@ -52,6 +57,8 @@ export function CheckoutForm({ addresses, initialPreview }: { addresses: Checkou
         setCouponMessage(result.message);
         return;
       }
+      // Only a real answer (accepted or rejected) counts as "sent"; a network failure leaves the form as it was.
+      setTriedCoupon(code);
       setPreview(result.preview);
       if (!code) {
         setAppliedCoupon("");
@@ -199,8 +206,12 @@ export function CheckoutForm({ addresses, initialPreview }: { addresses: Checkou
           <p id="coupon-message" aria-live="polite" className={`min-h-5 text-xs leading-6 ${couponIsError ? "text-red-800" : "text-teal-800"}`}>
             {couponMessage}
           </p>
-          {couponDirty && couponInput.trim() !== "" && (
-            <p className="text-xs leading-6 text-amber-900">برای اعمال این کد، دکمهٔ «اعمال» را بزنید؛ تا آن موقع در مبلغ حساب نمی‌شود.</p>
+          {couponDirty && (
+            <p className="text-xs leading-6 text-amber-900">
+              {couponInput.trim() !== ""
+                ? "برای اعمال این کد، دکمهٔ «اعمال» را بزنید؛ تا آن موقع در مبلغ حساب نمی‌شود."
+                : "کد تخفیف قبلی هنوز اعمال است؛ برای برداشتن آن دکمهٔ «اعمال» را بزنید."}
+            </p>
           )}
         </div>
 
@@ -242,7 +253,7 @@ export function CheckoutForm({ addresses, initialPreview }: { addresses: Checkou
         <button
           type="button"
           onClick={place}
-          disabled={blocked || placing || !addressId || couponDirty && couponInput.trim() !== ""}
+          disabled={blocked || placing || couponPending || !addressId || couponDirty}
           className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-base font-bold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           {placing ? "در حال ثبت سفارش…" : "ثبت سفارش"}
