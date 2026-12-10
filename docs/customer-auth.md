@@ -37,12 +37,12 @@
 2. **Authentication → Hooks → Send SMS**: نوع HTTPS و Secret تولیدشده را در `SUPABASE_AUTH_SMS_HOOK_SECRET` همان محیط بگذارید. آدرس باید به نسخه‌ای اشاره کند که این کد رویش اجراست: برای پروژهٔ **تست** یک آدرس staging یا tunnel (مثلاً `https://<staging>/api/auth/sms-hook`)، و برای تولید `https://ostadkaranarak.ir/api/auth/sms-hook` فقط بعد از Deploy. با شماره‌های آزمایشی (پایین) برای تست اصلاً به hook نیاز نیست.
 3. **Rate Limits**: «SMS messages sent» را متناسب با پلن پیامک تنظیم کنید (پیش‌فرض ۳۰ در ساعت برای کل پروژه).
 4. migrationهای `20261207130000_shop_archive_and_limits.sql` و `20261207140000_shop_customers_cart.sql` را بعد از `20261207120000_shop_catalog.sql` اجرا کنید.
-5. سرویس پیامک: یک adapter برای سرویس‌دهندهٔ انتخابی در `lib/sms/providers/` ثبت و `SMS_ENABLED=true` و `SMS_PROVIDER=<name>` را تنظیم کنید.
+5. سرویس پیامک: کاوه‌نگار را طبق `docs/sms-integration.md` تنظیم کنید (الگوی تأییدشده، `SMS_ENABLED`، `SMS_PROVIDER=kavenegar`، `SMS_API_KEY`، `SMS_OTP_TEMPLATE`).
 
 ## چک‌لیست انتشار
 
 - **ترتیب:** migrationهای `20261207130000` و `20261207140000` باید **پیش از** Deploy این کد روی همان دیتابیس اجرا شده باشند؛ وگرنه فهرست محصولات پنل پیام «پایگاه‌داده آماده نیست» می‌دهد و کاتالوگ عمومی (وقتی فروشگاه باز است) خطا می‌گیرد.
-- **پیامک:** adapter ثبت، `SMS_ENABLED=true`، hook و secret تنظیم، شماره‌های آزمایشی حذف.
+- **پیامک:** متغیرهای کاوه‌نگار تنظیم و `SMS_ENABLED=true`، hook و secret تنظیم، شماره‌های آزمایشی حذف.
 - **مقیاس:** محدودیت‌های لایهٔ دوم در حافظهٔ یک پروسه‌اند و با Restart صفر می‌شوند؛ برای یک VPS کافی است، ولی اگر روزی چند نمونه از برنامه اجرا شود، به یک ذخیرهٔ مشترک (مثل Redis) نیاز دارند.
 
 ## حالت توسعه و آزمایش (بدون پیامک واقعی)

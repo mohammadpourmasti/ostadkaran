@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 // TODO(owner) - add when real values are confirmed (do not guess):
 //   openingHoursSpecification (hours are "۸ صبح تا ۱۰ شب"; the days of the week are unconfirmed),
 //   geo (latitude/longitude of the office), image/logo (a real photo or logo URL), priceRange,
-//   sameAs (official Instagram/Google Business/other profile URLs), postalCode.
+//   sameAs (official Instagram/Google Business/other profile URLs).
 const businessJsonLd = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
@@ -51,6 +51,7 @@ const businessJsonLd = {
     streetAddress: siteConfig.business.address,
     addressLocality: siteConfig.business.city,
     addressRegion: siteConfig.business.region,
+    postalCode: siteConfig.business.postalCode,
     addressCountry: "IR",
   },
   areaServed: [

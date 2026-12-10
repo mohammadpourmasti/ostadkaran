@@ -20,7 +20,7 @@ function resolveSiteUrl(): string {
 
 const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
 
-function toPersianDigits(value: string) {
+export function toPersianDigits(value: string) {
   return value.replace(/\d/g, (digit) => persianDigits[Number(digit)]);
 }
 
@@ -62,6 +62,8 @@ export const siteConfig = {
     city: "اراک",
     region: "استان مرکزی",
     address: "اراک، پردیس یک، خیابان مددی، کوچه مرادی",
+    postalCode: "3817681583",
+    email: "haniheydari854@gmail.com",
     hours: "۸ صبح تا ۱۰ شب",
     duty: "کشیک شب و تعطیلات",
     experienceYears: "۳۲",

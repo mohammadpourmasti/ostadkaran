@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LegalPage, LegalSection, legalMetadata } from "@/components/legal/legal-page";
-import { siteConfig } from "@/lib/site";
+import { siteConfig, toPersianDigits } from "@/lib/site";
 
 const title = "تماس با ما";
 const intro = "برای ثبت سفارش، پیگیری سفارش، بازگشت کالا یا درخواست تعمیر با استادکاران تماس بگیرید.";
@@ -23,6 +23,16 @@ export default function ContactPage() {
       </LegalSection>
       <LegalSection title="نشانی">
         <address className="not-italic">{siteConfig.business.address}</address>
+        <p>
+          کد پستی: <bdi dir="ltr">{toPersianDigits(siteConfig.business.postalCode)}</bdi>
+        </p>
+      </LegalSection>
+      <LegalSection title="ایمیل">
+        <p>
+          <a href={`mailto:${siteConfig.business.email}`} className="inline-flex min-h-11 items-center break-all font-bold text-primary hover:underline">
+            <bdi dir="ltr">{siteConfig.business.email}</bdi>
+          </a>
+        </p>
       </LegalSection>
       <LegalSection title="ساعت کاری">
         <p>
