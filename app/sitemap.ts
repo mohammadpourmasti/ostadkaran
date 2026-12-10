@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { errorCodeCategories } from "@/data/error-codes/categories";
+import { legalPages, legalUpdatedOn } from "@/data/legal";
 import { getApprovedProblemPages, problemPath } from "@/data/service-problems";
 import { servicePath, services } from "@/data/services";
 import { countIndexableCodes, getProblemCodes } from "@/lib/error-codes/problem-codes";
@@ -156,6 +157,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly",
       priority: 0.5,
     },
+    ...legalPages.map((page) => ({
+      url: `${siteConfig.url}${page.href}`,
+      lastModified: new Date(legalUpdatedOn),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
     ...services.map((service) => ({
       url: `${siteConfig.url}${servicePath(service)}`,
       lastModified: contentDates.services,

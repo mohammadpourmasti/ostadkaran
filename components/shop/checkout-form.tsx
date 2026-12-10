@@ -261,6 +261,17 @@ export function CheckoutForm({ addresses, initialPreview }: { addresses: Checkou
         <p className="mt-3 text-xs leading-6 text-muted">
           بعد از ثبت، موجودی برایتان رزرو می‌شود و راهنمای پرداخت را می‌بینید. پرداخت آنلاین به‌زودی فعال می‌شود.
         </p>
+        <p className="mt-2 text-xs leading-6 text-muted">
+          با ثبت سفارش،{" "}
+          <Link href="/terms" target="_blank" className="font-bold text-primary underline">
+            قوانین و مقررات
+          </Link>{" "}
+          و{" "}
+          <Link href="/returns" target="_blank" className="font-bold text-primary underline">
+            شرایط بازگشت کالا
+          </Link>{" "}
+          را می‌پذیرید.<span className="sr-only"> (پیوندها در زبانهٔ جدید باز می‌شوند)</span>
+        </p>
       </aside>
     </div>
   );
