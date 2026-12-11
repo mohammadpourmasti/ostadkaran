@@ -10,6 +10,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { PhoneCta } from "@/components/ui/phone-cta";
 import { applianceLabel } from "@/lib/admin/labels";
 import { productBreadcrumbJsonLd, productJsonLd } from "@/lib/seo/product-schema";
+import { joinLines, truncateAtWord } from "@/lib/seo/text";
 import { getPublicCatalog, getPublicProduct, isShopPublic } from "@/lib/shop/catalog";
 import { productImageUrl, shopCategoryPath, shopProductPath } from "@/lib/shop/config";
 import { formatToman } from "@/lib/shop/format";
@@ -31,8 +32,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getPublicProduct(slug);
   if (!product) return {};
 
-  const description =
-    product.short_description || product.description?.slice(0, 160) || `${product.name}، قیمت ${formatToman(product.price_toman)}، از فروشگاه استادکاران.`;
+  // A feature list typed one item per line is joined into one sentence; a too-short text is completed with the
+  // product name and price so every product has its own useful description.
+  const details = joinLines(product.short_description || product.description);
+  const named = !details || details.includes(product.name) ? details : `${product.name}؛ ${details}`;
+  const description = truncateAtWord(
+    named.length >= 70 ? named : `${named || product.name}. قیمت ${formatToman(product.price_toman)}، از فروشگاه استادکاران.`,
+    160,
+  );
   const cover = product.images[0];
 
   return {

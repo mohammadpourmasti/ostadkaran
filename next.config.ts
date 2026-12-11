@@ -21,8 +21,33 @@ function productImagePatterns(): NonNullable<NonNullable<NextConfig["images"]>["
   }
 }
 
+// One address per page: "www." is sent to the main host with a permanent redirect, so search engines never see two
+// copies of the site. Only active when NEXT_PUBLIC_SITE_URL is a real (non-localhost, non-www) host.
+function wwwRedirects(): { source: string; has: { type: "host"; value: string }[]; destination: string; permanent: true }[] {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!raw) return [];
+  try {
+    const url = new URL(raw);
+    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname.endsWith(".localhost");
+    if (local || url.hostname.startsWith("www.")) return [];
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `www.${url.hostname}` }],
+        destination: `${url.origin}/:path*`,
+        permanent: true,
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return wwwRedirects();
+  },
   images: {
     // WebP only: AVIF encoding is several times heavier on CPU and memory, and the production VPS has about
     // 700 MB of usable RAM. The quality difference for photos on this site is negligible.

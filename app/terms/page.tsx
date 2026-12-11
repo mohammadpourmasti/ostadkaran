@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site";
 const title = "قوانین و مقررات";
 const intro = "استفاده از این سایت و خرید از فروشگاه استادکاران به معنی پذیرش شرایط زیر است.";
 
-export const metadata = legalMetadata("/terms", title, `قوانین استفاده از سایت و خرید از فروشگاه ${siteConfig.name}.`);
+export const metadata = legalMetadata("/terms", title, `قوانین استفاده از سایت ${siteConfig.name} و شرایط خرید از فروشگاه: ثبت سفارش، قیمت‌ها، پرداخت، ارسال و مسئولیت‌ها.`);
 
 export default function TermsPage() {
   return (
