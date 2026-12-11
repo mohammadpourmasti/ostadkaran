@@ -26,6 +26,9 @@ export const mainNavigation: readonly NavItem[] = [
   { label: "راهنمای کدهای خطا", href: "/error-codes" },
 ];
 
+// Shown in the header only while the public shop is switched on (see site-header.tsx).
+export const shopNavigation: NavItem = { label: "فروشگاه", href: "/shop" };
+
 // Footer: the main items plus sections that are too minor for the header.
 export const footerNavigation: readonly NavItem[] = [
   ...mainNavigation.slice(0, 3),
