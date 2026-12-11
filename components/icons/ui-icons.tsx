@@ -151,3 +151,12 @@ export function ErrorGuideIcon(props: IconProps) {
     </IconBase>
   );
 }
+
+export function ShopIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M5.5 8h13l-.9 11a1.5 1.5 0 0 1-1.5 1.4H7.9A1.5 1.5 0 0 1 6.400 19L5.500 8Z" />
+      <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+    </IconBase>
+  );
+}

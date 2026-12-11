@@ -48,6 +48,17 @@ export function SettingsIcon(props: IconProps) {
   );
 }
 
+export function ShopIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M4.5 9.5 6 4.5h12l1.5 5" />
+      <path d="M4.5 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0" />
+      <path d="M5.5 11.8v6.4a1.8 1.8 0 0 0 1.8 1.8h9.4a1.8 1.8 0 0 0 1.8-1.8v-6.4" />
+      <path d="M10 20v-4.5h4V20" />
+    </IconBase>
+  );
+}
+
 export function SearchIcon(props: IconProps) {
   return (
     <IconBase {...props}>
