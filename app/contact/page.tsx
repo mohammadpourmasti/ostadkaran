@@ -5,7 +5,7 @@ import { siteConfig, toPersianDigits } from "@/lib/site";
 const title = "تماس با ما";
 const intro = "برای ثبت سفارش، پیگیری سفارش، بازگشت کالا یا درخواست تعمیر با استادکاران تماس بگیرید.";
 
-export const metadata = legalMetadata("/contact", title, `نشانی، شماره‌های تماس و ساعت کاری ${siteConfig.name} در اراک.`);
+export const metadata = legalMetadata("/contact", title, `نشانی، کد پستی، شماره‌های تماس، ایمیل و ساعت کاری ${siteConfig.name} در اراک؛ برای درخواست تعمیر یا پیگیری سفارش فروشگاه با ما در تماس باشید.`);
 
 export default function ContactPage() {
   return (

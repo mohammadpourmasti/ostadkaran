@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/site";
 const title = "حریم خصوصی";
 const intro = "این صفحه توضیح می‌دهد چه اطلاعاتی از شما می‌گیریم و با آن چه می‌کنیم.";
 
-export const metadata = legalMetadata("/privacy", title, `اطلاعاتی که ${siteConfig.name} جمع‌آوری می‌کند و کاربرد آن.`);
+export const metadata = legalMetadata("/privacy", title, `اطلاعاتی که ${siteConfig.name} هنگام درخواست تعمیر، ورود با پیامک و خرید جمع‌آوری می‌کند، کاربرد آن و نحوه نگهداری و حذف آن.`);
 
 export default function PrivacyPage() {
   return (

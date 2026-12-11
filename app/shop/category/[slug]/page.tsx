@@ -4,6 +4,7 @@ import { CategoryNav } from "@/components/shop/category-nav";
 import { ProductGrid } from "@/components/shop/product-card";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getPublicCatalog, getPublicCategory, isShopPublic } from "@/lib/shop/catalog";
+import { joinLines, truncateAtWord } from "@/lib/seo/text";
 import { shopCategoryPath } from "@/lib/shop/config";
 import { defaultOgImages, siteConfig } from "@/lib/site";
 
@@ -23,7 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return {};
 
   const title = `${found.category.name} | فروشگاه`;
-  const description = found.category.description || `خرید ${found.category.name} از فروشگاه استادکاران.`;
+  const own = joinLines(found.category.description);
+  const description = truncateAtWord(
+    own.length >= 40 ? own : `خرید ${found.category.name} از فروشگاه استادکاران؛ قطعات و لوازم مصرفی لوازم خانگی با قیمت مشخص.`,
+    160,
+  );
   return {
     title,
     description,

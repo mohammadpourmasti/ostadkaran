@@ -29,6 +29,10 @@ export const metadata: Metadata = {
     images: defaultOgImages,
   },
   twitter: { card: "summary_large_image" },
+  // Google Search Console "HTML tag" ownership code (only the content value, not the whole tag). Read at build time.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 // One LocalBusiness record built from siteConfig. Only confirmed data is included.

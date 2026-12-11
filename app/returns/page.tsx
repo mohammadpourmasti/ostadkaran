@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site";
 const title = "شرایط بازگشت کالا";
 const intro = "اگر از خرید خود منصرف شدید یا کالا ایراد داشت، می‌توانید آن را به شرح زیر برگردانید.";
 
-export const metadata = legalMetadata("/returns", title, `انصراف از خرید، کالای معیوب و بازپرداخت در فروشگاه ${siteConfig.name}.`);
+export const metadata = legalMetadata("/returns", title, `شرایط انصراف از خرید، بازگشت کالا، کالای معیوب و نحوه بازپرداخت وجه در فروشگاه ${siteConfig.name}.`);
 
 export default function ReturnsPage() {
   return (
