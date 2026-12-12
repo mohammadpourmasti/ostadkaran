@@ -45,6 +45,8 @@ function wwwRedirects(): { source: string; has: { type: "host"; value: string }[
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Pages generated at runtime are kept in memory, not written to disk (see the handler for why).
+  cacheHandler: require.resolve("./page-cache-handler.js"),
   async redirects() {
     return wwwRedirects();
   },

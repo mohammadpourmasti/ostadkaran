@@ -1,5 +1,5 @@
-// Provider-agnostic conversion events. No analytics tool is configured yet (see README), so this only dispatches a
-// DOM CustomEvent that a future provider script can listen to. Payloads carry NO phone numbers, names or other
+// Provider-agnostic conversion events. This only dispatches a DOM CustomEvent; components/analytics/analytics-scripts.tsx
+// forwards it to the statistics tools when one is configured. Payloads carry NO phone numbers, names or other
 // personal data: only the event name and a coarse page type.
 export type TrackEventName = "call_click" | "repair_request_success";
 

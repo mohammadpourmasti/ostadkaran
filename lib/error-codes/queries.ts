@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { currentSourceUrl } from "./source-links";
 import type { VerificationLevel } from "./types";
 import { PUBLIC_VERIFICATION_LEVELS, isPubliclyVisible } from "./visibility";
 
@@ -54,7 +55,9 @@ async function loadPublishedErrorCodes(category?: string): Promise<PublishedErro
   }
 
   // Defence in depth: even if the filter above is ever changed, unverified rows are dropped here.
-  return ((data ?? []) as PublishedErrorCode[]).filter((row) => isPubliclyVisible(row.verification_level));
+  return ((data ?? []) as PublishedErrorCode[])
+    .filter((row) => isPubliclyVisible(row.verification_level))
+    .map((row) => ({ ...row, source_url: currentSourceUrl(row.source_url) }));
 }
 
 // Deduplicates identical reads within one render (page + generateMetadata).

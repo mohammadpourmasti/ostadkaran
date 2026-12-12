@@ -101,7 +101,7 @@ npm run start       # اجرای نسخه‌ی ساخته‌شده
 
 ## رویدادهای تبدیل (Analytics)
 
-هنوز هیچ ابزار تحلیلی (GA، Clarity و غیره) در پروژه تنظیم نشده است. `lib/analytics/track.ts` فقط رویدادهای `call_click` و `repair_request_success` را به‌صورت `CustomEvent` با نام `ostadkaran:track` منتشر می‌کند (بدون شماره تماس یا اطلاعات شخصی؛ فقط نام رویداد و نوع صفحه). پس از انتخاب ابزار و دریافت شناسه، کافی است یک listener برای این رویداد وصل شود.
+`lib/analytics/track.ts` رویدادهای `call_click` و `repair_request_success` را به‌صورت `CustomEvent` با نام `ostadkaran:track` منتشر می‌کند (فقط نام رویداد و نوع صفحه؛ بدون اطلاعات شخصی). آمار بازدید به‌صورت پیش‌فرض خاموش است. با تنظیم `NEXT_PUBLIC_GA_MEASUREMENT_ID` یا `NEXT_PUBLIC_CLARITY_PROJECT_ID` و build دوباره، Google Analytics یا Clarity بارگذاری می‌شود، رویدادها به آن‌ها می‌رسند و بخش «آمار بازدید» در صفحه حریم خصوصی نمایش داده می‌شود. صفحه‌های مدیریت، حساب کاربری، سبد و تسویه کنار گذاشته می‌شوند.
 
 ## صفحات مشکل (`/services/<خدمت>/<مشکل>`)
 

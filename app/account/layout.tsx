@@ -12,7 +12,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <ShopBar />
-      <main dir="rtl" className="page-container flex-1 py-6 sm:py-10">
+      <main dir="rtl" data-clarity-mask="true" className="page-container flex-1 py-6 sm:py-10">
         {children}
       </main>
     </>

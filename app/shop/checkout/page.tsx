@@ -31,7 +31,7 @@ export default async function CheckoutPage() {
   if (error) throw new Error("customer_addresses_query_failed");
 
   return (
-    <main dir="rtl" className="page-container flex-1 py-6 sm:py-10">
+    <main dir="rtl" data-clarity-mask="true" className="page-container flex-1 py-6 sm:py-10">
       <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "فروشگاه", href: "/shop" }, { label: "سبد خرید", href: "/shop/cart" }, { label: "تکمیل خرید" }]} />
       <h1 className="mt-5 mb-6 text-2xl font-extrabold text-foreground sm:text-3xl">تکمیل خرید</h1>
       <CheckoutForm addresses={(data ?? []) as CheckoutAddress[]} initialPreview={preview} />

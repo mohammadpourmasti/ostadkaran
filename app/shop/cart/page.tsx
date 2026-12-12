@@ -22,7 +22,7 @@ export default async function CartPage() {
   const cart = await getCart();
 
   return (
-    <main dir="rtl" className="page-container flex-1 py-6 sm:py-10">
+    <main dir="rtl" data-clarity-mask="true" className="page-container flex-1 py-6 sm:py-10">
       <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "فروشگاه", href: "/shop" }, { label: "سبد خرید" }]} />
       <h1 className="mt-5 mb-6 text-2xl font-extrabold text-foreground sm:text-3xl">سبد خرید</h1>
 

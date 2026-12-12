@@ -102,7 +102,7 @@ export function RepairRequestForm({ defaultAppliance }: { defaultAppliance?: App
 
   if (state.status === "success") {
     return (
-      <div role="status" className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-5 sm:p-7">
+      <div role="status" data-clarity-mask="true" className="rounded-3xl border border-accent/40 bg-accent/[0.06] p-5 sm:p-7">
         <h2 className="text-lg/8 font-bold text-foreground">درخواست شما ثبت شد</h2>
         <p className="mt-1 text-sm/7 text-foreground">
           درخواست تعمیر شما ثبت شد. با شما تماس می‌گیریم تا مشکل را بررسی کنیم و هزینه را پیش از تعمیر اعلام کنیم.
@@ -140,6 +140,7 @@ export function RepairRequestForm({ defaultAppliance }: { defaultAppliance?: App
     <form
       ref={formRef}
       noValidate
+      data-clarity-mask="true"
       action={(formData) => {
         formData.set("formToken", formToken.current);
         return formAction(formData);
