@@ -5,15 +5,17 @@ import { installPrivateNavigationGuard } from "@/lib/analytics/guard";
 import { currentSourceUrl } from "@/lib/error-codes/source-links";
 import { joinLines } from "@/lib/seo/text";
 
-test("removed Bosch sub-pages point to the index; other links are untouched", () => {
+test("Bosch appliance pages lose the trailing slash that breaks them; other links are untouched", () => {
   const index = "https://www.bosch-home.com/us/owner-support/error-codes/";
-  for (const sub of ["washers/", "dishwashers/", "refrigeration/", "slide-in-ranges/"]) {
-    assert.equal(currentSourceUrl(`${index}${sub}`), index);
+  for (const appliance of ["washers", "dishwashers", "refrigeration", "slide-in-ranges"]) {
+    assert.equal(currentSourceUrl(`${index}${appliance}/`), `${index}${appliance}`);
+    assert.equal(currentSourceUrl(`${index}${appliance}`), `${index}${appliance}`);
   }
+  assert.equal(currentSourceUrl("http://bosch-home.com/us/owner-support/error-codes/Washers/"), `${index}washers`);
+  assert.equal(currentSourceUrl(`${index}washers/?lang=en`), `${index}washers?lang=en`);
   assert.equal(currentSourceUrl(index), index);
-  assert.equal(currentSourceUrl(`${index}?lang=en`), `${index}?lang=en`);
-  assert.equal(currentSourceUrl("http://bosch-home.com/us/owner-support/error-codes/washers"), index);
-  assert.equal(currentSourceUrl("https://example.com/a"), "https://example.com/a");
+  assert.equal(currentSourceUrl(`${index}washers-dryers/`), `${index}washers-dryers/`);
+  assert.equal(currentSourceUrl("https://example.com/a/"), "https://example.com/a/");
   assert.equal(currentSourceUrl(null), null);
 });
 
