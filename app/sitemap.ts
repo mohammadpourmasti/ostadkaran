@@ -1,10 +1,13 @@
 import type { MetadataRoute } from "next";
 import { errorCodeCategories } from "@/data/error-codes/categories";
+import { legalPages, legalUpdatedOn } from "@/data/legal";
 import { getApprovedProblemPages, problemPath } from "@/data/service-problems";
 import { servicePath, services } from "@/data/services";
 import { countIndexableCodes, getProblemCodes } from "@/lib/error-codes/problem-codes";
 import { getPublishedErrorCodes } from "@/lib/error-codes/queries";
 import { isCategoryIndexable, isProblemPageIndexable, isPubliclyVisible } from "@/lib/error-codes/visibility";
+import { getPublicCatalog, isShopPublic } from "@/lib/shop/catalog";
+import { shopCategoryPath, shopProductPath } from "@/lib/shop/config";
 import { siteConfig } from "@/lib/site";
 import { contentDates } from "@/lib/site-dates";
 
@@ -92,6 +95,47 @@ async function problemEntries(): Promise<MetadataRoute.Sitemap> {
   return entries;
 }
 
+// Shop: only while the public shop is switched on. Products come from the same public read path as the pages
+// (active products in active categories); categories are listed only when they have products (empty ones are noindex).
+async function shopEntries(): Promise<MetadataRoute.Sitemap> {
+  if (!isShopPublic()) return [];
+  let catalog;
+  try {
+    catalog = await getPublicCatalog();
+  } catch {
+    return [];
+  }
+  const { categories, products } = catalog;
+  if (products.length === 0) return [];
+
+  return [
+    {
+      url: `${siteConfig.url}/shop`,
+      lastModified: latest(products.map((product) => product.updated_at)),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    },
+    ...categories.flatMap((category) => {
+      const inCategory = products.filter((product) => product.category?.slug === category.slug);
+      if (inCategory.length === 0) return [];
+      return [
+        {
+          url: `${siteConfig.url}${shopCategoryPath(category.slug)}`,
+          lastModified: latest([category.updated_at, ...inCategory.map((product) => product.updated_at)]),
+          changeFrequency: "weekly" as const,
+          priority: 0.6,
+        },
+      ];
+    }),
+    ...products.map((product) => ({
+      url: `${siteConfig.url}${shopProductPath(product.slug)}`,
+      lastModified: latest([product.updated_at]),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+  ];
+}
+
 // /repair-request is a form, not a landing page: it is noindex (see its metadata) and not listed here.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
@@ -113,6 +157,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly",
       priority: 0.5,
     },
+    ...legalPages.map((page) => ({
+      url: `${siteConfig.url}${page.href}`,
+      lastModified: new Date(legalUpdatedOn),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
     ...services.map((service) => ({
       url: `${siteConfig.url}${servicePath(service)}`,
       lastModified: contentDates.services,
@@ -121,5 +171,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...(await problemEntries()),
     ...(await errorCodeEntries()),
+    ...(await shopEntries()),
   ];
 }

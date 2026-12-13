@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import type { IconProps } from "@/components/icons/icon-base";
-import { ChartIcon, InboxIcon, OverviewIcon, SettingsIcon, UsersIcon } from "./icons";
+import { ChartIcon, InboxIcon, OverviewIcon, SettingsIcon, ShopIcon, UsersIcon } from "./icons";
 
 export type NavItem = {
   href: string;
@@ -16,6 +16,7 @@ export const navItems: readonly NavItem[] = [
   { href: "/admin", label: "نمای کلی", icon: OverviewIcon },
   { href: "/admin/requests", label: "درخواست‌های تعمیر", icon: InboxIcon },
   { href: "/admin/staff", label: "کارکنان", icon: UsersIcon, managerOnly: true },
+  { href: "/admin/shop", label: "فروشگاه", icon: ShopIcon, managerOnly: true },
   { href: "/admin/reports", label: "گزارش‌ها", icon: ChartIcon },
   { href: "/admin/settings", label: "تنظیمات", icon: SettingsIcon },
 ];

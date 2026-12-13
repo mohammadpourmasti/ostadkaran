@@ -51,7 +51,13 @@ export async function sendSms(request: SmsRequest, overrides?: { provider?: SmsP
 
     let outcome: SmsOutcome;
     try {
-      outcome = await provider.send({ to: request.to, text, idempotencyKey: request.idempotencyKey });
+      outcome = await provider.send({
+        to: request.to,
+        text,
+        idempotencyKey: request.idempotencyKey,
+        template: request.template,
+        params: request.params,
+      });
     } catch {
       outcome = { status: "failed", errorCode: "provider_exception" };
     }

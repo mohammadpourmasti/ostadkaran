@@ -8,6 +8,7 @@ export const SMS_TEMPLATES = [
   "assignment_new", // a request was assigned to the technician
   "assignment_changed", // an assignment was changed or cancelled
   "operational", // free-form management / operational message
+  "auth_otp", // customer sign-in code (from the Supabase Auth Send SMS hook); the code is never stored or logged
 ] as const;
 export type SmsTemplate = (typeof SMS_TEMPLATES)[number];
 
@@ -36,8 +37,12 @@ export type SmsOutcome =
 export interface SmsProvider {
   /** Lower-case id used in SMS_PROVIDER and in the outbox, e.g. "kavenegar". */
   readonly id: string;
-  /** Sends one message. Must not throw for provider rejections: return a failed outcome with a short error code. */
-  send(message: { to: string; text: string; idempotencyKey: string }): Promise<SmsOutcome>;
+  /**
+   * Sends one message. Must not throw for provider rejections: return a failed outcome with a short error code.
+   * `template` and `params` are passed too, so an adapter can use a provider's pattern/verification API (common for
+   * OTP codes with Iranian providers) instead of the rendered `text`.
+   */
+  send(message: { to: string; text: string; idempotencyKey: string; template: SmsTemplate; params: SmsParams }): Promise<SmsOutcome>;
 }
 
 /** Persistence of delivery state (status, error code, timestamps) and duplicate protection. */

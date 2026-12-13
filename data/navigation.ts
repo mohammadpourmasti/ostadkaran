@@ -26,12 +26,16 @@ export const mainNavigation: readonly NavItem[] = [
   { label: "راهنمای کدهای خطا", href: "/error-codes" },
 ];
 
+// Shown in the header only while the public shop is switched on (see site-header.tsx).
+export const shopNavigation: NavItem = { label: "فروشگاه", href: "/shop" };
+
 // Footer: the main items plus sections that are too minor for the header.
 export const footerNavigation: readonly NavItem[] = [
   ...mainNavigation.slice(0, 3),
   { label: "بنیان‌گذار و مسئول فنی", href: "/about/founder" },
   { label: "مناطق خدمات", href: `/#${sectionIds.serviceAreas}` },
-  ...mainNavigation.slice(3),
+  // In the footer "تماس با ما" opens the contact page (the header keeps the homepage section).
+  ...mainNavigation.slice(3).map((item) => (item.href === `/#${sectionIds.contact}` ? { ...item, href: "/contact" } : item)),
   { label: "درخواست تعمیر", href: "/repair-request" },
 ];
 

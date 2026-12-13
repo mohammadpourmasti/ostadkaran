@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDownIcon } from "@/components/icons/ui-icons";
-import { mainNavigation, sectionIds, serviceNavigation, servicesOverviewHref } from "@/data/navigation";
+import { mainNavigation, sectionIds, serviceNavigation, servicesOverviewHref, shopNavigation } from "@/data/navigation";
 
 const itemClass =
-  "rounded-lg px-2.5 py-1.5 text-[0.9375rem] font-medium text-foreground/75 transition-colors hover:bg-primary/5 hover:text-primary";
+  "rounded-lg px-2.5 py-1.5 text-[0.9375rem] font-medium whitespace-nowrap lg:max-xl:px-1.5 lg:max-xl:text-[0.8125rem] text-foreground/75 transition-colors hover:bg-primary/5 hover:text-primary";
 
 // The "خدمات" item (/#services) opens a dropdown of the real service pages; its footer link goes to the overview.
 function ServicesDropdown({ label }: { label: string }) {
@@ -101,11 +101,14 @@ function ServicesDropdown({ label }: { label: string }) {
   );
 }
 
-export function DesktopNav() {
+export function DesktopNav({ showShop = false }: { showShop?: boolean }) {
+  // The shop goes right after "خدمات".
+  const items = showShop ? [mainNavigation[0], shopNavigation, ...mainNavigation.slice(1)] : mainNavigation;
+
   return (
     <nav aria-label="منوی اصلی" className="hidden lg:block">
       <ul className="flex items-center gap-0.5">
-        {mainNavigation.map((item) =>
+        {items.map((item) =>
           item.href === `/#${sectionIds.services}` ? (
             <ServicesDropdown key={item.href} label={item.label} />
           ) : (

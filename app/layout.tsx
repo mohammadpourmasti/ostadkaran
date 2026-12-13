@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Vazirmatn } from "next/font/google";
+import { AnalyticsScripts } from "@/components/analytics/analytics-scripts";
 import { CallClickTracker } from "@/components/analytics/call-click-tracker";
 import { PublicChrome } from "@/components/layout/public-chrome";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -29,13 +30,17 @@ export const metadata: Metadata = {
     images: defaultOgImages,
   },
   twitter: { card: "summary_large_image" },
+  // Google Search Console "HTML tag" ownership code (only the content value, not the whole tag). Read at build time.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 // One LocalBusiness record built from siteConfig. Only confirmed data is included.
 // TODO(owner) - add when real values are confirmed (do not guess):
 //   openingHoursSpecification (hours are "۸ صبح تا ۱۰ شب"; the days of the week are unconfirmed),
 //   geo (latitude/longitude of the office), image/logo (a real photo or logo URL), priceRange,
-//   sameAs (official Instagram/Google Business/other profile URLs), postalCode.
+//   sameAs (official Instagram/Google Business/other profile URLs).
 const businessJsonLd = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
@@ -51,6 +56,7 @@ const businessJsonLd = {
     streetAddress: siteConfig.business.address,
     addressLocality: siteConfig.business.city,
     addressRegion: siteConfig.business.region,
+    postalCode: siteConfig.business.postalCode,
     addressCountry: "IR",
   },
   areaServed: [
@@ -81,6 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteFooter />
           <MobileBottomNav />
         </PublicChrome>
+        <AnalyticsScripts />
       </body>
     </html>
   );

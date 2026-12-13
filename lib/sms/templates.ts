@@ -26,6 +26,11 @@ const definitions: Record<SmsTemplate, TemplateDefinition> = {
     required: ["text"],
     render: (p) => p.text,
   },
+  auth_otp: {
+    required: ["code"],
+    render: (p) => `کد ورود استادکاران: ${p.code}
+این کد را به هیچ‌کس ندهید.`,
+  },
 };
 
 export function renderSms(template: SmsTemplate, params: SmsParams): string | null {

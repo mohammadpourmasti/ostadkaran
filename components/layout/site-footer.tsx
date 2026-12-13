@@ -1,13 +1,14 @@
 
 import Link from "next/link";
 import { ClockIcon, LocationIcon, PhoneIcon } from "@/components/icons/ui-icons";
+import { legalPages } from "@/data/legal";
 import { footerNavigation } from "@/data/navigation";
 import { servicePath, services } from "@/data/services";
 import { siteConfig } from "@/lib/site";
 import { Logo } from "./logo";
 
 const linkClass =
-  "inline-flex min-h-9 min-w-0 items-center text-sm leading-6 text-white/75 transition-colors hover:text-accent";
+  "inline-flex min-h-9 min-w-0 items-center text-sm leading-6 text-white/75 transition-colors hover:text-accent focus-visible:outline-accent";
 
 function ColumnHeading({ children }: { children: string }) {
   return (
@@ -68,7 +69,7 @@ export function SiteFooter() {
                 <a
                   href={phone.href}
                   aria-label={`تماس با ${phone.display}`}
-                  className="group inline-flex min-h-10 max-w-full items-center gap-3 text-base font-semibold text-white transition-colors hover:text-accent"
+                  className="group inline-flex min-h-10 max-w-full items-center gap-3 text-base font-semibold text-white transition-colors hover:text-accent focus-visible:outline-accent"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-accent transition-colors group-hover:bg-accent/20">
                     <PhoneIcon className="size-[1.125rem]" />
@@ -102,9 +103,20 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <p className="mx-auto w-full max-w-[90rem] px-4 py-3 text-xs leading-6 text-white/60 sm:px-6 lg:px-8">
-          © {siteConfig.name} | تعمیر و نصب لوازم خانگی در اراک
-        </p>
+        <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-2 px-4 py-3 text-xs leading-6 text-white/60 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <p>© {siteConfig.name} | تعمیر و نصب لوازم خانگی در اراک</p>
+          <nav aria-label="قوانین و تماس">
+            <ul className="flex flex-wrap gap-x-4">
+              {legalPages.map((page) => (
+                <li key={page.href}>
+                  <Link href={page.href} className="inline-flex min-h-9 items-center text-white/75 transition-colors hover:text-accent focus-visible:outline-accent">
+                    {page.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </div>
     </footer>
   );

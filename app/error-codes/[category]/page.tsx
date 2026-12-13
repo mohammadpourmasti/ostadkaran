@@ -18,6 +18,12 @@ type Props = { params: Promise<{ category: string }> };
 // the public page within about that time.
 export const revalidate = 300;
 
+// No paths at build time; each page is rendered on its first request and then cached (ISR). Without this function a
+// dynamic segment would render on every request.
+export async function generateStaticParams(): Promise<{ category: string }[]> {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
