@@ -9,7 +9,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 export function NavLinks({ onNavigate, role }: { onNavigate?: () => void; role: "manager" | "operator" }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? ""; // nullable only in the types, because pages/ exists
 
   return (
     <nav aria-label="منوی پنل" className="flex flex-col gap-1">

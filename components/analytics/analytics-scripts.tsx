@@ -15,7 +15,7 @@ type AnalyticsWindow = Window & {
 // Loads Google Analytics and/or Microsoft Clarity when their IDs are configured, never on a private page, and
 // forwards the site's conversion events (call_click, repair_request_success) to them.
 export function AnalyticsScripts() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? ""; // nullable only in the types, because pages/ exists
   const [load, setLoad] = useState(false);
 
   useEffect(() => {
