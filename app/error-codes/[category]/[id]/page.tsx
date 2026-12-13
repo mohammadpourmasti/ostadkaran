@@ -19,6 +19,11 @@ type Props = {
 
 export const revalidate = 300;
 
+// No paths at build time; each page is rendered on its first request and then cached (ISR).
+export async function generateStaticParams(): Promise<{ category: string; id: string }[]> {
+  return [];
+}
+
 async function getErrorCode(category: string, id: string) {
   const rows = await getPublishedErrorCodes(category);
   return rows.find((row) => row.id === id) ?? null;

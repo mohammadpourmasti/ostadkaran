@@ -14,7 +14,7 @@ const itemClass =
 
 // Fixed capsule bar for < lg (replaces the hamburger menu). The center call button floats above it.
 export function MobileBottomNav() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? ""; // nullable only in the types, because pages/ exists
   // The services list opens above the bar. It is tied to the page it was opened on, so navigating (a link, back,
   // forward) closes it without an effect.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
