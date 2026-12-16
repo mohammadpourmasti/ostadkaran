@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/shop/product-card";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { PriceTag } from "@/components/shop/price-tag";
+import { ReviewsSection } from "@/components/shop/reviews-section";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -13,6 +14,7 @@ import { productBreadcrumbJsonLd, productJsonLd } from "@/lib/seo/product-schema
 import { joinLines, truncateAtWord } from "@/lib/seo/text";
 import { getPublicCatalog, getPublicProduct, isShopPublic } from "@/lib/shop/catalog";
 import { productImageUrl, shopCategoryPath, shopProductPath } from "@/lib/shop/config";
+import { getPublicReviews } from "@/lib/shop/review-queries";
 import { formatToman } from "@/lib/shop/format";
 import { siteConfig } from "@/lib/site";
 
@@ -64,7 +66,7 @@ export default async function ShopProductPage({ params }: Props) {
   const product = await getPublicProduct(slug);
   if (!product) notFound();
 
-  const { products } = await getPublicCatalog();
+  const [{ products }, reviews] = await Promise.all([getPublicCatalog(), getPublicReviews(product.id)]);
   const related = products
     .filter((p) => p.id !== product.id && product.category && p.category?.slug === product.category.slug)
     .slice(0, 4);
@@ -73,7 +75,7 @@ export default async function ShopProductPage({ params }: Props) {
 
   return (
     <main dir="rtl" className="page-container flex-1 py-6 sm:py-10">
-      <JsonLd data={productJsonLd(product)} />
+      <JsonLd data={productJsonLd(product, reviews)} />
       <JsonLd data={productBreadcrumbJsonLd(product)} />
       <Breadcrumbs
         items={[
@@ -158,6 +160,8 @@ export default async function ShopProductPage({ params }: Props) {
           </div>
         </section>
       )}
+
+      <ReviewsSection productId={product.id} productPath={shopProductPath(slug)} reviews={reviews} />
 
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="mt-10">

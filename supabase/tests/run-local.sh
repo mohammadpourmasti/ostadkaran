@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds a THROWAWAY local Postgres (Docker), applies every migration with a minimal Supabase shim
 # (roles anon/authenticated/service_role, auth.users, auth.uid(), storage.buckets), then runs the technician-report
-# security test, the shop catalogue, customer/cart and orders tests.
+# security test, the shop catalogue, customer/cart and orders and reviews tests.
 # Nothing here ever connects to Supabase. Usage: bash supabase/tests/run-local.sh   (from the repo root)
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
@@ -24,3 +24,5 @@ docker cp supabase/tests/shop_customers_test.sql "$NAME":/tmp/customers.sql
 docker exec "$NAME" psql -U postgres -v ON_ERROR_STOP=1 -f /tmp/customers.sql
 docker cp supabase/tests/shop_orders_test.sql "$NAME":/tmp/orders.sql
 docker exec "$NAME" psql -U postgres -v ON_ERROR_STOP=1 -f /tmp/orders.sql
+docker cp supabase/tests/shop_reviews_test.sql "$NAME":/tmp/reviews.sql
+docker exec "$NAME" psql -U postgres -v ON_ERROR_STOP=1 -f /tmp/reviews.sql
