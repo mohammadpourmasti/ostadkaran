@@ -4,6 +4,7 @@ const tabs = [
   { href: "/admin/shop", label: "محصولات", key: "products" },
   { href: "/admin/shop/categories", label: "دسته‌بندی‌ها", key: "categories" },
   { href: "/admin/shop/orders", label: "سفارش‌ها", key: "orders" },
+  { href: "/admin/shop/reviews", label: "نظرها", key: "reviews" },
   { href: "/admin/shop/discounts", label: "تخفیف‌ها", key: "discounts" },
   { href: "/admin/shop/settings", label: "تنظیمات", key: "settings" },
 ] as const;
